@@ -82,6 +82,9 @@ export default function P5() {
     // Aref Ruqaa is thinner than Instrument Serif at the same size, so Arabic
     // takes the bold cut to hold as much ink as the Latin name.
     const weight = locale === 'ar' ? 700 : 400
+    // Arabic names are set on one line: a signature, not three labels. It is
+    // wider and shorter, so the fit simply scales it down.
+    if (locale === 'ar') return [{ text: `${first} ${last}`, size: 200, weight }]
     if (wide) {
       return [
         { text: first, size: 200, weight },
@@ -109,8 +112,8 @@ export default function P5() {
             lines={lines}
             family={family}
             direction={locale === 'ar' ? 'rtl' : 'ltr'}
-            budget={locale === 'ar' ? 64000 : BUDGET}
-            fill={locale === 'ar' ? { w: 0.9, h: 0.4 } : { w: 0.84, h: 0.3 }}
+            budget={locale === 'ar' ? 150000 : BUDGET}
+            fill={locale === 'ar' ? { w: 0.94, h: 0.6 } : { w: 0.84, h: 0.3 }}
             progress={progress}
             reduced={reduced}
             onCount={setCount}
