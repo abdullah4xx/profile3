@@ -106,7 +106,7 @@ export default function Work() {
 
                 <div className="work__acts">
                   {p.href && (
-                    <a className="work__act" href={p.href ?? p.repo} target="_blank" rel="noreferrer noopener">
+                    <a className="work__act" href={p.href} target="_blank" rel="noreferrer noopener">
                       {s.open}
                       <span className="work__act-arrow" aria-hidden="true">
                         &#8599;
@@ -175,7 +175,7 @@ export default function Work() {
                       {p.lang && <span>{p.lang}</span>}
                       <span>{monthLabel(p.updated, locale)}</span>
                       {p.href && (
-                        <a className="work__row-site" href={p.href ?? p.repo} target="_blank" rel="noreferrer noopener">
+                        <a className="work__row-site" href={p.href} target="_blank" rel="noreferrer noopener">
                           {s.open}
                           <span aria-hidden="true">&#8599;</span>
                         </a>

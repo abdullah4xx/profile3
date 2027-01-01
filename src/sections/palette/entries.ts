@@ -52,9 +52,9 @@ export function buildEntries({ t, locale, copy, goTo, openExternal, switchLangua
     id: `project-${project.name}`,
     group: 'projects',
     label: project.name,
-    meta: [project.lang, project.updated].filter(Boolean).join(' · '),
-    keywords: `${project.desc} ${project.descAr} ${project.lang ?? ''} ${project.updated} ${project.repo} project مشروع مشاريع`,
-    run: () => openExternal(project.href ?? project.repo),
+    meta: `${project.lang} · ${project.year}`,
+    keywords: `${project.desc} ${project.descAr} ${project.lang} ${project.year} ${project.repo} project مشروع مشاريع`,
+    run: () => openExternal(project.href),
   }))
 
   const actions: Entry[] = [
