@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page not found — Abdullah Mohammed Ahmed</title>
+    <meta name="robots" content="noindex, follow" />
+    <meta name="theme-color" content="#0A0A0B" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <style>
+      :root {
+        --bg: #0a0a0b;
+        --ink: #f2eee7;
+        --ink-2: #a8a39a;
+        --muted: #6e6a63;
+        --line: rgba(242, 238, 231, 0.13);
+        --line-2: rgba(242, 238, 231, 0.28);
+        --accent: #ff4a1c;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 64px;
+        padding: 24px clamp(20px, 4.2vw, 64px) 32px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Inter Tight", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .mono {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .top .code { color: var(--accent); }
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 24px;
+      }
+      h1 {
+        margin: 0;
+        max-width: 16ch;
+        font-family: "Instrument Serif", "Times New Roman", serif;
+        font-weight: 400;
+        font-size: clamp(40px, 7vw, 104px);
+        line-height: 0.96;
+        letter-spacing: -0.03em;
+      }
+      p { margin: 0; max-width: 42ch; color: var(--ink-2); line-height: 1.5; }
+      .links { display: flex; flex-wrap: wrap; gap: 12px 32px; padding-top: 12px; }
+      .links a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        color: var(--ink);
+        text-decoration: none;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--line-2);
+        transition: color 0.3s ease, border-color 0.3s ease;
+      }
+      .links a:hover { color: var(--accent); border-color: var(--accent); }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+      footer { padding-top: 16px; border-top: 1px solid var(--line); }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <span class="mono code">404</span>
+      <span class="mono">Page not found</span>
+    </div>
+    <main>
+      <h1>This page is not here.</h1>
+      <p>The rest of the site is. Start again from the top, or find me on GitHub.</p>
+      <div class="links">
+        <a href="/">Home <span aria-hidden="true">&#8594;</span></a>
+        <a href="/ar/">العربية</a>
+        <a href="https://github.com/abdullah4xx" rel="noreferrer noopener">GitHub <span aria-hidden="true">&#8599;</span></a>
+      </div>
+    </main>
+    <footer><span class="mono">Abdullah Mohammed Ahmed</span></footer>
+  </body>
+</html>
