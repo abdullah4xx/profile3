@@ -159,6 +159,12 @@
   transform: translate(2px, -2px);
 }
 
+/* rtl.css mirrors anything whose class ends in __arrow; the hover rule above
+   would drop that mirror, so it is repeated with the flip in front. */
+html[dir="rtl"] .p1__link:hover .p1__arrow {
+  transform: scaleX(-1) translate(2px, -2px);
+}
+
 /* ---------- head --------------------------------------------------------- */
 
 .p1__head {
