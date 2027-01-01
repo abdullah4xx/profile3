@@ -139,7 +139,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
       if (halos.current) {
         dummy.position.set(wallX + slab.side * 0.004, slab.y, slab.z)
         dummy.rotation.set(0, -slab.side * 0.15, 0)
-        dummy.scale.set(1, slab.h + 0.16, slab.w + 0.16)
+        dummy.scale.set(1, slab.h + 0.2, slab.w + 0.2)
         dummy.updateMatrix()
         halos.current.setMatrixAt(i, dummy.matrix)
         halos.current.setColorAt(i, tint.copy(slab.tint).multiplyScalar(0.2))
@@ -185,7 +185,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
     const y = EYE_Y - now.py * 0.24 + driftY
 
     camera.position.set(x, y, z)
-    look.set(x * 0.34 + SLABS[MathUtils.clamp(Math.round(active), 0, COUNT - 1)].side * 0.5, y * 0.5 + 0.04, z - 9)
+    look.set(x * 0.34 + SLABS[MathUtils.clamp(Math.round(active), 0, COUNT - 1)].side * 0.85, y * 0.5 + 0.04, z - 9)
     camera.up.set(0, 1, 0)
     camera.lookAt(look)
     camera.rotateZ(-now.px * 0.022 + driftRoll)
@@ -195,12 +195,12 @@ export default function Scene({ progress, active }: { progress: number; active: 
     // Each slab's edge takes the light as the page reaches it.
     const focus = MathUtils.clamp(Math.round(active), 0, COUNT - 1)
     for (let i = 0; i < COUNT; i++) {
-      const want = i === focus ? 1 : 0.22
+      const want = i === focus ? 1 : 0.3
       const heat = instant ? want : MathUtils.damp(now.heat[i], want, 5.5, dt)
       now.heat[i] = heat
       placePanel(panels.current, dummy, i, heat)
       if (halos.current) {
-        halos.current.setColorAt(i, tint.copy(SLABS[i].tint).multiplyScalar(0.22 + 0.78 * heat))
+        halos.current.setColorAt(i, tint.copy(SLABS[i].tint).multiplyScalar(0.3 + 0.7 * heat))
       }
     }
     if (panels.current) panels.current.instanceMatrix.needsUpdate = true
@@ -256,7 +256,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
       <pointLight
         ref={slabLight}
         color="#ff5a26"
-        intensity={4.5}
+        intensity={6}
         distance={4.5}
         decay={2}
         position={[SLABS[0].side * HALF_W - SLABS[0].side * 0.9, SLABS[0].y, SLABS[0].z]}
@@ -293,13 +293,13 @@ export default function Scene({ progress, active }: { progress: number; active: 
       </instancedMesh>
 
       <instancedMesh ref={halos} args={[undefined, undefined, COUNT]} frustumCulled={false}>
-        <boxGeometry args={[0.02, 1, 1]} />
+        <boxGeometry args={[0.03, 1, 1]} />
         <meshBasicMaterial color="#ffffff" toneMapped={false} />
       </instancedMesh>
 
       <instancedMesh ref={panels} args={[undefined, undefined, COUNT]} frustumCulled={false}>
         <boxGeometry args={[0.16, 1, 1]} />
-        <meshStandardMaterial color="#23242c" roughness={0.6} metalness={0.18} />
+        <meshStandardMaterial color="#1c1d24" roughness={0.72} metalness={0.16} />
       </instancedMesh>
 
       <instancedMesh ref={cables} args={[undefined, undefined, COUNT]} frustumCulled={false}>
