@@ -33,6 +33,7 @@ const EYE_Y = 0.02
 
 const EDGE = new Color('#ff4a1c')
 const EDGE_WARM = new Color('#ffd8b0')
+const HOT = new Color('#fff1e2')
 
 /* ------------------------------------------------------------- the slabs */
 
@@ -64,6 +65,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
 
   const panels = useRef<InstancedMesh>(null)
   const halos = useRef<InstancedMesh>(null)
+  const cores = useRef<InstancedMesh>(null)
   const niches = useRef<InstancedMesh>(null)
   const cables = useRef<InstancedMesh>(null)
   const ribs = useRef<InstancedMesh>(null)
@@ -152,9 +154,9 @@ export default function Scene({ progress, active }: { progress: number; active: 
       }
 
       if (halos.current) {
-        dummy.position.set(wallX + slab.side * 0.004, slab.y, slab.z)
+        dummy.position.set(wallX - slab.side * 0.395, slab.y, slab.z)
         dummy.rotation.set(0, -slab.side * 0.15, 0)
-        dummy.scale.set(1, slab.h + 0.26, slab.w + 0.26)
+        dummy.scale.set(1, slab.h + 0.13, slab.w + 0.13)
         dummy.updateMatrix()
         halos.current.setMatrixAt(i, dummy.matrix)
         halos.current.setColorAt(i, tint.copy(slab.tint).multiplyScalar(0.2))
@@ -173,10 +175,11 @@ export default function Scene({ progress, active }: { progress: number; active: 
       placePanel(panels.current, dummy, i, 0)
     })
 
-    for (const mesh of [panels, halos, niches, cables, ribs, strips, bands]) {
+    for (const mesh of [panels, halos, cores, niches, cables, ribs, strips, bands]) {
       if (mesh.current) mesh.current.instanceMatrix.needsUpdate = true
     }
     if (halos.current?.instanceColor) halos.current.instanceColor.needsUpdate = true
+    if (cores.current?.instanceColor) cores.current.instanceColor.needsUpdate = true
   }, [dummy, tint])
 
   /* One pose function shared by the animated loop and the reduced motion path. */
@@ -215,11 +218,15 @@ export default function Scene({ progress, active }: { progress: number; active: 
       now.heat[i] = heat
       placePanel(panels.current, dummy, i, heat)
       if (halos.current) {
-        halos.current.setColorAt(i, tint.copy(SLABS[i].tint).multiplyScalar(0.34 + 0.66 * heat))
+        halos.current.setColorAt(i, tint.copy(SLABS[i].tint).multiplyScalar(0.3 + 0.7 * heat))
+      }
+      if (cores.current) {
+        cores.current.setColorAt(i, tint.copy(HOT).multiplyScalar(0.22 + 0.78 * heat))
       }
     }
     if (panels.current) panels.current.instanceMatrix.needsUpdate = true
     if (halos.current?.instanceColor) halos.current.instanceColor.needsUpdate = true
+    if (cores.current?.instanceColor) cores.current.instanceColor.needsUpdate = true
 
     const slab = SLABS[focus]
     if (slabLight.current) {
@@ -255,24 +262,24 @@ export default function Scene({ progress, active }: { progress: number; active: 
 
   return (
     <>
-      <fogExp2 attach="fog" args={['#07070b', 0.038]} />
+      <fogExp2 attach="fog" args={['#07070b', 0.045]} />
 
       {/* Cold ambient and the light the walker carries. */}
-      <ambientLight intensity={0.45} color="#8894aa" />
+      <ambientLight intensity={0.5} color="#8e9bb4" />
       <pointLight
         ref={lamp}
         color="#c9d4e8"
-        intensity={120}
-        distance={24}
+        intensity={14}
+        distance={20}
         decay={2}
         position={[0, EYE_Y + 0.32, START_Z - 0.8]}
       />
       {/* The edge light of the slab in view, spilled into the corridor. */}
       <pointLight
         ref={slabLight}
-        color="#ff5a26"
-        intensity={6}
-        distance={4.5}
+        color="#a9c2e6"
+        intensity={9}
+        distance={5}
         decay={2}
         position={[SLABS[0].side * HALF_W - SLABS[0].side * 0.9, SLABS[0].y, SLABS[0].z]}
       />
@@ -280,47 +287,52 @@ export default function Scene({ progress, active }: { progress: number; active: 
       {/* The shell: one box, seen from the inside. */}
       <mesh position={[0, FLOOR_Y + WALL_H / 2, START_Z - TRAVEL / 2]} frustumCulled={false}>
         <boxGeometry args={[HALF_W * 2, WALL_H, TRAVEL + 8]} />
-        <meshStandardMaterial color="#17181d" roughness={0.9} metalness={0.02} side={BackSide} />
+        <meshStandardMaterial color="#1a1b21" roughness={0.88} metalness={0.02} side={BackSide} />
       </mesh>
 
       {/* A floor that takes the lamp: the one surface with a sheen. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, FLOOR_Y + 0.004, START_Z - TRAVEL / 2]}>
         <planeGeometry args={[HALF_W * 2, TRAVEL + 8]} />
-        <meshStandardMaterial color="#101116" roughness={0.36} metalness={0.25} />
+        <meshStandardMaterial color="#14151a" roughness={0.34} metalness={0.25} />
       </mesh>
 
       {/* Fins along both walls: the rhythm that sells the depth. */}
       <instancedMesh ref={ribs} args={[undefined, undefined, (Math.floor(TRAVEL / 1.55) + 2) * 2]} frustumCulled={false}>
         <boxGeometry args={[0.14, WALL_H, 0.07]} />
-        <meshStandardMaterial color="#131419" roughness={0.85} metalness={0.14} />
+        <meshStandardMaterial color="#22232a" roughness={0.8} metalness={0.14} />
       </instancedMesh>
 
       {/* Two guide strips on the floor, running the length of the walk. */}
       <instancedMesh ref={strips} args={[undefined, undefined, 2]} frustumCulled={false}>
         <boxGeometry args={[0.035, 0.004, 1]} />
-        <meshBasicMaterial color="#3a3c46" toneMapped={false} />
+        <meshBasicMaterial color="#4a4e5a" toneMapped={false} />
       </instancedMesh>
 
       {/* Two courses along each wall: something for the light to catch. */}
       <instancedMesh ref={bands} args={[undefined, undefined, 4]} frustumCulled={false}>
         <boxGeometry args={[0.06, 0.1, 1]} />
-        <meshStandardMaterial color="#23242c" roughness={0.7} metalness={0.15} />
+        <meshStandardMaterial color="#2a2c33" roughness={0.66} metalness={0.15} />
       </instancedMesh>
 
       {/* Niches cut into the wall, the slab's edge light, the slab, its cable. */}
       <instancedMesh ref={niches} args={[undefined, undefined, COUNT]} frustumCulled={false}>
         <boxGeometry args={[0.32, 1, 1]} />
-        <meshStandardMaterial color="#050507" roughness={1} metalness={0} />
+        <meshStandardMaterial color="#0a0a0e" roughness={1} metalness={0} />
       </instancedMesh>
 
       <instancedMesh ref={halos} args={[undefined, undefined, COUNT]} frustumCulled={false}>
-        <boxGeometry args={[0.06, 1, 1]} />
+        <boxGeometry args={[0.02, 1, 1]} />
+        <meshBasicMaterial color="#ffffff" toneMapped={false} />
+      </instancedMesh>
+
+      <instancedMesh ref={cores} args={[undefined, undefined, COUNT]} frustumCulled={false}>
+        <boxGeometry args={[0.012, 1, 1]} />
         <meshBasicMaterial color="#ffffff" toneMapped={false} />
       </instancedMesh>
 
       <instancedMesh ref={panels} args={[undefined, undefined, COUNT]} frustumCulled={false}>
         <boxGeometry args={[0.24, 1, 1]} />
-        <meshStandardMaterial color="#1c1d24" roughness={0.72} metalness={0.16} />
+        <meshStandardMaterial color="#121319" roughness={0.85} metalness={0.1} />
       </instancedMesh>
 
       <instancedMesh ref={cables} args={[undefined, undefined, COUNT]} frustumCulled={false}>
