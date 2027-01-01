@@ -1,0 +1,153 @@
+/* ---------------------------------------------------------------------------
+   Motion system.
+   Mirrors src/motion/tokens.ts. If a number changes in one, change it in the
+   other: the JS primitives read the TS file, the CSS fallbacks and the curtain
+   read these custom properties.
+   --------------------------------------------------------------------------- */
+:root {
+  --mo-t-micro: 120ms;
+  --mo-t-small: 220ms;
+  --mo-t-medium: 380ms;
+  --mo-t-large: 620ms;
+  --mo-t-scene: 1050ms;
+
+  --mo-e-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --mo-e-in-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --mo-e-in: cubic-bezier(0.65, 0, 0.35, 1);
+  --mo-e-wipe: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --mo-tick: 48px;
+}
+
+/* ---------- type that rises out of its own baseline ---------- */
+.mo-line {
+  display: block;
+  overflow: hidden;
+  padding-block-end: 0.12em;
+  margin-block-end: -0.12em;
+}
+
+.mo-line__inner {
+  display: block;
+  will-change: transform;
+}
+
+/* ---------- a short string that rises inside a mask ---------- */
+.mo-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.mo-mask__inner {
+  display: inline-block;
+}
+
+/* ---------- anything that scales on one axis grows from the reading edge ---------- */
+.mo-draw {
+  transform-origin: left center;
+}
+
+[dir="rtl"] .mo-draw {
+  transform-origin: right center;
+}
+
+/* ---------- the magnetic target ---------- */
+.mo-magnetic {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  will-change: transform;
+}
+
+/* ---------- a rule that draws itself ---------- */
+.mo-rule {
+  display: block;
+  height: 1px;
+  width: 100%;
+  background: var(--line);
+}
+
+.mo-rule--accent {
+  background: var(--accent);
+}
+
+/* ---------- the seam between two sections ---------- */
+.mo-seam {
+  position: relative;
+  padding-block: clamp(28px, 4vw, 48px);
+}
+
+.mo-seam__group {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.mo-seam__index,
+.mo-seam__label {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.mo-seam__track {
+  position: relative;
+  display: block;
+  height: 1px;
+}
+
+.mo-seam__line {
+  position: absolute;
+  inset: 0;
+  background: var(--line-2);
+}
+
+.mo-seam__tick {
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-start: 0;
+  width: var(--mo-tick);
+  height: 3px;
+  background: var(--accent);
+}
+
+/* ---------- the page curtain ---------- */
+.mo-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 66;
+  background: var(--bg);
+  pointer-events: none;
+  transform: translateY(100%);
+  visibility: hidden;
+  will-change: transform;
+}
+
+.mo-curtain[data-state="cover"] {
+  visibility: visible;
+}
+
+.mo-curtain__edge {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--accent);
+}
+
+/* ---------- fallbacks ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .mo-curtain {
+    display: none;
+  }
+
+  .mo-line__inner,
+  .mo-mask__inner {
+    transform: none !important;
+  }
+
+  .mo-draw {
+    transform: none !important;
+  }
+}
