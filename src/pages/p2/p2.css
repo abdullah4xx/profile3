@@ -267,6 +267,9 @@ html[dir="rtl"] .p2__title {
   letter-spacing: 0;
   line-height: 1.35;
   max-width: 18ch;
+  /* Aref Ruqaa sets its first letter with no side bearing, so the headline
+     starts hard against the column edge; a small inset gives it air. */
+  padding-inline-start: 10px;
 }
 
 html[dir="rtl"] .p2__name {
