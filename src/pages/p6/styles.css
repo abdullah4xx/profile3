@@ -228,6 +228,37 @@ html[dir='rtl'] .p6__open-arrow {
   transform: scale(1.35);
 }
 
+/* ---------- landscape ---------------------------------------------------- */
+
+/* In landscape the copy sits in its own column at the inline-start edge and the
+   sheet hangs well clear of it, so the full-width scrim would only wash the
+   paper grey. The ground is confined to the copy column instead, and the sheet
+   keeps its cream. Portrait keeps the full-width scrim: there the copy really
+   does sit under the paper. */
+@media (min-aspect-ratio: 1 / 1) {
+  .p6__band::before {
+    inset-inline-end: auto;
+    inline-size: min(620px, 56%);
+    background: linear-gradient(
+      to right,
+      rgba(10, 10, 11, 0.93) 0%,
+      rgba(10, 10, 11, 0.72) 55%,
+      rgba(10, 10, 11, 0) 100%
+    );
+  }
+
+  html[dir='rtl'] .p6__band::before {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    background: linear-gradient(
+      to left,
+      rgba(10, 10, 11, 0.93) 0%,
+      rgba(10, 10, 11, 0.72) 55%,
+      rgba(10, 10, 11, 0) 100%
+    );
+  }
+}
+
 /* ---------- Arabic ------------------------------------------------------- */
 
 /* The tokens already swap in Aref Ruqaa and Naskh per glyph; what Arabic needs
