@@ -75,8 +75,6 @@ export default function P4() {
           </a>
         </div>
 
-        {locale === 'ar' && <p className="p4__sign">عبدالله محمد أحمد</p>}
-
         <p className="p4__hint mono" ref={hint}>
           {copy.hint}
         </p>
