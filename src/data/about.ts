@@ -25,8 +25,8 @@ export const statement: { lead: Pair; rest: Pair } = {
 }
 
 export const intro: Pair = {
-  en: 'Eighteen, in my final year of secondary school in Egypt. Android in Kotlin and Compose, agent tooling in TypeScript and Python, Arch Linux underneath.',
-  ar: 'عمري ثمانية عشر عامًا، وأنا في السنة الأخيرة من المرحلة الثانوية في مصر. أندرويد بـ Kotlin و Compose، وأدوات للوكلاء بـ TypeScript و Python، و Arch Linux في الأساس.',
+  en: 'I build for Android in Kotlin and Compose, and I build the tooling that lets agents work beside me. Arch Linux underneath.',
+  ar: 'أبني لأندرويد بـ Kotlin و Compose، وأبني الأدوات التي تتيح للوكلاء العمل بجانبي. و Arch Linux في الأساس.',
 }
 
 export const steps: Step[] = [
@@ -58,12 +58,6 @@ export const steps: Step[] = [
 
 export const facts: Fact[] = [
   { id: 'based', label: { en: 'Based', ar: 'المقر' }, value: { en: 'Egypt', ar: 'مصر' } },
-  { id: 'age', label: { en: 'Age', ar: 'العمر' }, value: { en: '18', ar: '١٨' } },
-  {
-    id: 'school',
-    label: { en: 'Studying', ar: 'الدراسة' },
-    value: { en: 'Final year of secondary school', ar: 'السنة الأخيرة من المرحلة الثانوية' },
-  },
   {
     id: 'languages',
     label: { en: 'Languages', ar: 'اللغات' },
@@ -126,8 +120,8 @@ export const timelineLabel: Pair = { en: 'Shipped', ar: 'ما صدر' }
 export const timelineYear: Pair = { en: '2026', ar: '٢٠٢٦' }
 
 export const timelineFoot: Pair = {
-  en: 'Twenty-four public repositories between September and December.',
-  ar: 'أربعة وعشرون مستودعًا عامًا بين سبتمبر وديسمبر.',
+  en: 'Twenty-seven public repositories between the end of September and the end of December.',
+  ar: 'سبعة وعشرون مستودعًا عامًا بين نهاية سبتمبر ونهاية ديسمبر.',
 }
 
 export const milestones: Milestone[] = [
@@ -163,7 +157,7 @@ export const milestones: Milestone[] = [
   },
   {
     id: 'ember',
-    date: { en: '26 Oct', ar: '٢٦ أكتوبر' },
+    date: { en: '18 Oct', ar: '١٨ أكتوبر' },
     name: 'ember',
     note: {
       en: 'A desktop companion for Linux with a Gemini chat window.',
@@ -173,7 +167,7 @@ export const milestones: Milestone[] = [
   },
   {
     id: 'lumi',
-    date: { en: '04 Nov', ar: '٤ نوفمبر' },
+    date: { en: '01 Nov', ar: '١ نوفمبر' },
     name: 'Lumi',
     note: {
       en: 'A wallpaper browser for Linux with a local web interface.',
@@ -183,7 +177,7 @@ export const milestones: Milestone[] = [
   },
   {
     id: 'kinly',
-    date: { en: '27 Nov', ar: '٢٧ نوفمبر' },
+    date: { en: '16 Nov', ar: '١٦ نوفمبر' },
     name: 'Kinly',
     note: {
       en: 'A family chat that stays on the local network, end to end encrypted.',

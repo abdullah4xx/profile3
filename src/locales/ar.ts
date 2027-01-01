@@ -35,7 +35,7 @@ const ar: Record<string, string> = {
   'about.stack': 'التقنيات',
   'about.stack.value': 'Kotlin · Compose · TypeScript · React · Python · Linux',
   'about.now': 'الآن',
-  'about.now.value': 'Sawt و Tend و chalk',
+  'about.now.value': 'Tend و Futurity و chalk',
   'about.elsewhere': 'في مكان آخر',
   'about.elsewhere.value': 'GitHub، وهذه الصفحة',
 

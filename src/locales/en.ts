@@ -35,7 +35,7 @@ const en = {
   'about.stack': 'Stack',
   'about.stack.value': 'Kotlin · Compose · TypeScript · React · Python · Linux',
   'about.now': 'Now',
-  'about.now.value': 'Sawt, Tend and chalk',
+  'about.now.value': 'Tend, Futurity, chalk',
   'about.elsewhere': 'Elsewhere',
   'about.elsewhere.value': 'GitHub, and this page',
 
