@@ -11,7 +11,7 @@ export default function Stage({
   children,
   className,
   shadows = false,
-  maxDpr = 1.5,
+  maxDpr = 2,
 }: {
   children: ReactNode
   className?: string

@@ -63,7 +63,7 @@ export async function sampleText(
   // pixel is the ceiling of a grid walk, so a calligraphic face drawn at its
   // layout size runs out of pixels along its hairlines long before it runs out
   // of budget. Capped so a phone never allocates a huge bitmap.
-  const maxArea = options.maxArea ?? 6_000_000
+  const maxArea = options.maxArea ?? 4_000_000
 
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d', { willReadFrequently: true })

@@ -164,7 +164,7 @@ export default function P1() {
 
   return (
     <div className="p1">
-      <Stage className="p1__stage" maxDpr={1.5}>
+      <Stage className="p1__stage" maxDpr={2}>
         {Scene ? <Scene progress={progress} active={active} /> : null}
       </Stage>
 

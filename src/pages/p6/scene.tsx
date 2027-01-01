@@ -28,6 +28,8 @@ const INK = '#161511'
 const ACCENT = '#ff4a1c'
 
 const SHEETS = 5
+/** Portrait: the sheet centre sits this far above the frame centre, as a share of the height. */
+const LIFT = 0.19
 
 /** Where a sheet hangs. A little off the axis, so the path is not a tunnel. */
 function sheetCentre(i: number) {
@@ -66,16 +68,24 @@ export default function Scene({ progress, active }: { progress: number; active: 
   const tmpEye = useMemo(() => new THREE.Vector3(), [])
   const tmpLook = useMemo(() => new THREE.Vector3(), [])
 
-  /* How far back to stand. Portrait keeps a sheet nearly filling the width so the
-     page stays readable on a phone; landscape steps back so the hall, the wires
-     and the next sheet are in frame, and slides off axis so the room reads as a
-     room instead of a card on black. */
+  /* How far back to stand.
+     Landscape steps back and slides off axis so the hall, the wires and the next
+     sheet are all in frame.
+     Portrait fits the sheet to 58% of the canvas height and no more than 86% of
+     its width, centred, and the look point drops below the sheet so the paper
+     sits high in the frame: its bottom edge lands around 57% of the height, well
+     clear of the copy band that starts near 65%. The room stays visible either
+     side of it, so the page still reads as a room and not a wall. */
   const eyeFor = (centre: THREE.Vector3, aspect: number, out: THREE.Vector3) => {
     const tanV = Math.tan((FOV * Math.PI) / 360)
     const wide = Math.min(1, Math.max(0, (aspect - 0.9) / 0.7))
-    const byHeight = ((PH / 2) * 1.16) / tanV
-    const byWidth = ((PW / 2) * 1.14) / (tanV * Math.max(0.2, aspect))
-    const back = Math.max(byHeight, byWidth) * (1 + wide * 0.5)
+    const portraitBack = Math.max(
+      PH / (2 * 0.46 * tanV),
+      PW / (2 * 0.82 * tanV * Math.max(0.2, aspect)),
+    )
+    const landscapeBack =
+      Math.max(((PH / 2) * 1.16) / tanV, ((PW / 2) * 1.14) / (tanV * Math.max(0.2, aspect))) * 1.5
+    const back = portraitBack + (landscapeBack - portraitBack) * wide
     return out.set(centre.x - back * 0.3 * wide, centre.y + 0.08 * wide, centre.z + back)
   }
 
@@ -85,8 +95,15 @@ export default function Scene({ progress, active }: { progress: number; active: 
     const centre = sheetCentre(0)
     const aspect0 = camera.type === 'PerspectiveCamera' ? (camera as THREE.PerspectiveCamera).aspect : 1.6
     eyeFor(centre, aspect0, tmpEye)
+    const wide0 = Math.min(1, Math.max(0, (aspect0 - 0.9) / 0.7))
+    const tanV = Math.tan((FOV * Math.PI) / 360)
+    const back0 = tmpEye.z - centre.z
     camera.position.copy(tmpEye)
-    camera.lookAt(centre)
+    camera.lookAt(
+      centre.x - 0.15 * (1 - wide0),
+      centre.y - LIFT * 2 * back0 * tanV * (1 - wide0),
+      centre.z - SPACING * 0.2 * (1 - wide0),
+    )
     invalidate()
   }, [camera, invalidate, tmpEye])
 
@@ -116,13 +133,15 @@ export default function Scene({ progress, active }: { progress: number; active: 
     eyeFor(to, aspect, tmpLook)
     const eye = tmpEye.lerp(tmpLook, ease)
 
-    /* In landscape the eye looks past the sheet it is on, down the hall, so the
-       neighbouring sheet and the floor stay in the frame. */
-    const lead = 0.24 * wide
+    /* Landscape looks past the sheet it is on, down the hall, so the neighbour
+       and the floor stay in frame. Portrait looks below the sheet, which lifts
+       the paper clear of the copy band. */
+    const back = eye.z - (from.z + (to.z - from.z) * ease)
+    const lift = LIFT * 2 * back * Math.tan((FOV * Math.PI) / 360) * (1 - wide)
     const look = tmpLook.set(
-      from.x + (to.x - from.x) * ease - 0.35 * wide,
-      from.y + (to.y - from.y) * ease - 0.04 * wide,
-      from.z + (to.z - from.z) * ease - SPACING * lead,
+      from.x + (to.x - from.x) * ease - 0.35 * wide - 0.15 * (1 - wide),
+      from.y + (to.y - from.y) * ease - lift - 0.04 * wide,
+      from.z + (to.z - from.z) * ease - SPACING * (0.24 * wide + 0.2 * (1 - wide)),
     )
 
     const clock = state.clock.elapsedTime

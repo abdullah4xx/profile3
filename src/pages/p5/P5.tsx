@@ -112,7 +112,7 @@ export default function P5() {
             lines={lines}
             family={family}
             direction={locale === 'ar' ? 'rtl' : 'ltr'}
-            budget={locale === 'ar' ? 130000 : BUDGET}
+            budget={locale === 'ar' ? 38000 : BUDGET}
             fill={locale === 'ar' ? { w: 0.88, h: 0.5 } : { w: 0.84, h: 0.3 }}
             progress={progress}
             reduced={reduced}
