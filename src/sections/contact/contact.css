@@ -2,50 +2,195 @@
   border-top: 1px solid var(--line);
 }
 
-.contact__body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: clamp(24px, 5vw, 64px);
-  align-items: end;
+.contact__grid {
   padding-top: var(--sp-6);
 }
 
 .contact__lead {
-  max-width: 40ch;
+  max-width: 20ch;
+  margin-block: 0 var(--sp-8);
   font-family: var(--font-display);
-  font-size: clamp(28px, 4.4vw, 56px);
-  line-height: 1.02;
+  font-weight: 400;
+  font-size: clamp(34px, 5.4vw, 76px);
+  line-height: 0.98;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
-.contact__link {
+[dir="rtl"] .contact__lead {
+  max-width: 30ch;
+  font-size: clamp(28px, 3.8vw, 48px);
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+
+/* a URL stays LTR inside, but sits on the start edge of the row */
+[dir="rtl"] .contact__value {
+  text-align: right;
+}
+
+.contact__routes {
+  border-top: 1px solid var(--line);
+}
+
+.contact__row {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) auto 24px;
+  align-items: center;
+  gap: var(--sp-4);
+  min-height: 76px;
+  padding-block: var(--sp-3);
+  padding-inline: var(--sp-3);
+  margin-inline: calc(var(--sp-3) * -1);
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--r-2);
+  transition: background 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+
+.contact__row:hover,
+.contact__row:focus-visible {
+  background: var(--bg-raised);
+  color: var(--accent);
+}
+
+.contact__label {
+  color: var(--ink-2);
+  transition: color 0.3s var(--ease);
+}
+
+.contact__row:hover .contact__label {
+  color: var(--accent);
+}
+
+.contact__value {
+  font-size: clamp(17px, 2.1vw, 26px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.contact__note {
+  color: var(--muted);
+  text-align: end;
+}
+
+.contact__arrow {
+  justify-self: end;
+  transition: transform 0.4s var(--ease-out);
+}
+
+.contact__row:hover .contact__arrow,
+.contact__row:focus-visible .contact__arrow {
+  transform: translate(3px, -3px);
+}
+
+.contact__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-3) var(--sp-5);
+  padding-top: var(--sp-6);
+}
+
+.contact__copy {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-3);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0.06em;
-  padding-block: 10px;
-  border-bottom: 1px solid var(--line-2);
-  transition: border-color 0.35s var(--ease), color 0.35s var(--ease);
+  min-height: 44px;
+  padding-inline: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  transition: border-color 0.3s var(--ease), color 0.3s var(--ease);
 }
 
-.contact__link:hover {
+.contact__copy:hover {
   border-color: var(--accent);
   color: var(--accent);
 }
 
-.contact__link-arrow {
-  transition: transform 0.4s var(--ease-out);
+.contact__copy-key {
+  color: inherit;
 }
 
-.contact__link:hover .contact__link-arrow {
-  transform: translate(3px, -3px);
+.contact__copy-value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
 }
 
-@media (max-width: 720px) {
-  .contact__body {
-    grid-template-columns: minmax(0, 1fr);
+.contact__copy:hover .contact__copy-value {
+  color: var(--accent);
+}
+
+.contact__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--ink-2);
+}
+
+.contact__dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--line-2);
+}
+
+.contact__top {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  padding-inline: var(--sp-2);
+  color: var(--ink-2);
+  transition: color 0.3s var(--ease);
+}
+
+.contact__top:hover {
+  color: var(--accent);
+}
+
+.contact__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .contact__row {
+    grid-template-columns: minmax(0, 1fr) 24px;
+    row-gap: var(--sp-1);
+    align-items: start;
+    padding-block: var(--sp-4);
+  }
+
+  .contact__label {
+    grid-column: 1;
+  }
+
+  .contact__value {
+    grid-column: 1;
+  }
+
+  .contact__note {
+    grid-column: 1;
+    text-align: start;
+  }
+
+  .contact__arrow {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .contact__foot {
+    justify-content: flex-start;
   }
 }
