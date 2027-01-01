@@ -248,8 +248,10 @@ export default function Scene({ progress, active }: { progress: number; active: 
 
   /* First paint, a still frame, and every prop change while motion is reduced. */
   useLayoutEffect(() => {
-    if (!reduced) return
-    pose(true, 0)
+    // Under reduced motion the shared Stage runs frameloop="demand", so this is
+    // what keeps the corridor following scroll and `active`. In the animated
+    // path it is a no-op invalidate on the next frame.
+    if (reduced) pose(true, 0)
     invalidate()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced, progress, active, invalidate])
