@@ -30,6 +30,7 @@ function Skip() {
 
 export default function App() {
   const { locale, path } = useLocation()
+  const isAlt = path.startsWith('/b') || path.startsWith('/c')
   useReveal()
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export default function App() {
       <Skip />
       <Grain />
       <Cursor />
-      <Header locale={locale} path={path} />
+      {!isAlt && <Header locale={locale} path={path} />}
       <main id="main">
         {path.startsWith('/b') ? <B /> : path.startsWith('/c') ? <C /> : (
         <>
@@ -56,7 +57,7 @@ export default function App() {
         </>
         )}
       </main>
-      <Footer locale={locale} path={path} />
+      {!isAlt && <Footer locale={locale} path={path} />}
       <Palette />
       <Switcher />
     </I18nProvider>
