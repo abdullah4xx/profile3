@@ -1,0 +1,316 @@
+/* Page 3 — Terrain. The canvas is the page; everything else floats on it. */
+
+.p3 {
+  position: relative;
+  height: 460vh;
+  background: var(--bg);
+}
+
+.p3__stick {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.p3__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.p3__stage canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ------------------------------------------------------------------- text */
+
+.p3__ui {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--sp-4);
+  padding: clamp(20px, 3vw, 48px) var(--gutter) clamp(20px, 2.4vw, 40px);
+  pointer-events: none;
+}
+
+.p3__head {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  max-width: 30ch;
+}
+
+.p3__kick {
+  color: var(--accent);
+}
+
+.p3__title {
+  margin-block-start: var(--sp-2);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(44px, 6.4vw, 104px);
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+}
+
+[dir="rtl"] .p3__title {
+  font-family: var(--font-ar-display);
+  font-size: clamp(36px, 5.9vw, 84px);
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.p3__line {
+  margin-block-start: var(--sp-3);
+  max-width: 22ch;
+  font-size: clamp(14px, 1.1vw, 17px);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.p3__hint {
+  margin-block-start: var(--sp-4);
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+/* ------------------------------------------------------------------ index */
+
+.p3__index {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  justify-self: end;
+  pointer-events: auto;
+  text-align: end;
+}
+
+.p3__index-label {
+  color: var(--muted);
+  padding-block-end: var(--sp-2);
+}
+
+.p3__item {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 44px;
+  padding-inline: var(--sp-2);
+  color: var(--muted);
+  transition: color var(--dur-1) var(--ease);
+}
+
+.p3__num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+}
+
+.p3__name {
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
+}
+
+[dir="rtl"] .p3__name {
+  transform: translateX(4px);
+}
+
+.p3__item:hover,
+.p3__item:focus-visible {
+  color: var(--ink);
+}
+
+.p3__item:hover .p3__name,
+.p3__item:focus-visible .p3__name,
+.p3__item.is-on .p3__name {
+  opacity: 1;
+  transform: none;
+}
+
+.p3__item.is-near {
+  color: var(--ink-2);
+}
+
+.p3__item.is-on {
+  color: var(--accent);
+}
+
+/* ------------------------------------------------------------------- card */
+
+.p3__card {
+  position: absolute;
+  inset-block-end: clamp(20px, 2.4vw, 40px);
+  inset-inline-end: var(--gutter);
+  width: min(320px, 82vw);
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  background: #101012;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
+}
+
+.p3__card.is-open {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.p3__card-k {
+  color: var(--accent);
+  font-size: 10px;
+}
+
+.p3__card-name {
+  margin-block: var(--sp-2) 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+[dir="rtl"] .p3__card-name {
+  font-family: var(--font-ar-display);
+  line-height: 1.3;
+}
+
+.p3__card-desc {
+  margin-block-start: var(--sp-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.p3__card-stack {
+  margin-block-start: var(--sp-3);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.p3__card-links {
+  display: flex;
+  gap: var(--sp-4);
+  margin-block-start: var(--sp-3);
+  padding-block-start: var(--sp-3);
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.p3__card-links a {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line-2);
+  transition: color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+
+.p3__card-links a:hover,
+.p3__card-links a:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* --------------------------------------------------------------- progress */
+
+.p3__progress {
+  position: absolute;
+  inset-inline: var(--gutter);
+  bottom: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.p3__progress span {
+  display: block;
+  height: 1px;
+  width: calc(var(--p, 0) * 100%);
+  background: var(--ink);
+}
+
+/* ------------------------------------------------------------------ phone */
+
+@media (max-width: 760px) {
+  .p3__ui {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    padding-block-end: 84px;
+  }
+
+  .p3__head {
+    max-width: none;
+  }
+
+  .p3__title {
+    font-size: clamp(40px, 13vw, 64px);
+  }
+
+  .p3__hint {
+    margin-block-start: var(--sp-3);
+  }
+
+  .p3__index {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: end;
+    justify-self: stretch;
+    text-align: start;
+    pointer-events: auto;
+  }
+
+  .p3__index-label {
+    display: none;
+  }
+
+  .p3__index ol {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-1);
+    border-top: 1px solid var(--line);
+    padding-block-start: var(--sp-2);
+  }
+
+  .p3__item {
+    justify-content: center;
+    padding-inline: 0;
+    width: 44px;
+    /* the row sits over lit ground: keep the numbers readable */
+    color: var(--ink-2);
+  }
+
+  .p3__name {
+    display: none;
+  }
+
+  .p3__card {
+    inset-inline: var(--gutter);
+    inset-block-end: 96px;
+    width: auto;
+    max-height: 42svh;
+    overflow-y: auto;
+  }
+
+  .p3__progress {
+    bottom: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p3__card,
+  .p3__name,
+  .p3__item {
+    transition: none;
+  }
+}
