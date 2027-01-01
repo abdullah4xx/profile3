@@ -10,7 +10,7 @@ const filters: Filter[] = ['all', ...kinds]
 const REST_ID = 'work-rest'
 
 export default function Work() {
-  const { locale } = useI18n()
+  const { locale, n } = useI18n()
   const s = strings(locale)
   const [filter, setFilter] = useState<Filter>('all')
   const [sort, setSort] = useState<Sort>('recent')
@@ -87,7 +87,7 @@ export default function Work() {
             {featured.map((p, i) => (
               <li className="work__entry reveal" key={p.id} style={{ transitionDelay: `${i * 60}ms` }}>
                 <div className="work__spec mono">
-                  <span className="work__num">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="work__num">{n(String(i + 1).padStart(2, '0'))}</span>
                   <span className="work__spec-meta">
                     <span>{s.kinds[p.kind]}</span>
                     <span>{monthLabel(p.updated, locale)}</span>

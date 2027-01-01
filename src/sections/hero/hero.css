@@ -339,11 +339,11 @@
 
 @keyframes hero-track {
   0% {
-    transform: translateX(-100%);
+    inset-inline-start: -96px;
   }
-  58%,
+  55%,
   100% {
-    transform: translateX(calc(100vw + 100%));
+    inset-inline-start: 100%;
   }
 }
 
