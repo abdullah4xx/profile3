@@ -12,6 +12,7 @@ import Work from './sections/work/Work'
 import About from './sections/about/About'
 import Contact from './sections/contact/Contact'
 import Case from './sections/case/Case'
+import Lab from './sections/lab/Lab'
 import './styles/index.css'
 
 function Skip() {
@@ -42,6 +43,7 @@ export default function App() {
         <Hero />
         <Chapters />
         <Work />
+        <Lab />
         <About />
         <Contact />
         <Case />
