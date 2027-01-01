@@ -1,0 +1,285 @@
+/* ---------------------------------------------------------------------------
+   Page 2 — object theatre. One sculpture on a plinth, the text in the DOM
+   beside it. The scene is the only thing that moves on its own, and slowly.
+   --------------------------------------------------------------------------- */
+
+.p2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  background: var(--bg);
+  min-height: 100svh;
+}
+
+/* ---------------------------------------------------------------- the stage */
+
+.p2__stage {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100svh;
+  z-index: 1;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.p2__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.p2__canvas canvas {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.p2__hud {
+  position: absolute;
+  inset-block-start: clamp(20px, 3vw, 40px);
+  inset-inline-start: clamp(20px, 3vw, 40px);
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  pointer-events: none;
+}
+
+.p2__num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.p2__obj {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.p2__rail {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: clamp(20px, 3vw, 40px);
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.p2__rail li {
+  width: 14px;
+  height: 1px;
+  background: var(--line-2);
+  transition: width var(--dur-2) var(--ease), background var(--dur-2) var(--ease);
+}
+
+.p2__rail li.is-on {
+  width: 26px;
+  background: var(--ink);
+}
+
+/* ----------------------------------------------------------------- the text */
+
+.p2__text {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(40px, 9svh, 110px);
+  padding-block: 22svh 30svh;
+  padding-inline: clamp(24px, 4vw, 72px);
+}
+
+.p2__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  min-height: 56svh;
+  justify-content: center;
+}
+
+.p2__kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.p2__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(34px, 4.2vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  max-width: 14ch;
+}
+
+.p2__hint {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.p2__hint::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: var(--line-2);
+}
+
+.p2__chapter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  justify-content: center;
+  min-height: 60svh;
+  opacity: 0.3;
+  transition: opacity var(--dur-3) var(--ease);
+}
+
+.p2__chapter.is-on {
+  opacity: 1;
+}
+
+.p2__meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+}
+
+.p2__name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(28px, 3.1vw, 46px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.p2__name a {
+  transition: color var(--dur-1) var(--ease);
+}
+
+.p2__name a:hover {
+  color: var(--accent);
+}
+
+.p2__line {
+  font-size: clamp(15px, 1.15vw, 18px);
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 34ch;
+}
+
+.p2__stack {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.p2__end {
+  padding-block-start: var(--sp-5);
+}
+
+.p2__endlink {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  padding-block-end: 2px;
+  border-bottom: 1px solid var(--line-2);
+  transition: color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+
+.p2__endlink:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+/* -------------------------------------------------------------------- phone */
+
+@media (max-width: 860px) {
+  .p2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .p2__stage {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: 52svh;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .p2__text {
+    padding-block: 56svh max(96px, 30svh);
+    padding-inline: clamp(20px, 6vw, 32px);
+    gap: clamp(32px, 7svh, 64px);
+  }
+
+  .p2__intro {
+    min-height: 38svh;
+    justify-content: flex-start;
+    padding-block-start: 4svh;
+  }
+
+  .p2__chapter {
+    min-height: 50svh;
+  }
+
+  .p2__rail {
+    inset-block-start: auto;
+    inset-block-end: clamp(16px, 3vh, 28px);
+    transform: none;
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .p2__rail li {
+    width: 12px;
+  }
+
+  .p2__rail li.is-on {
+    width: 20px;
+  }
+}
+
+/* --------------------------------------------------------------------- rtl */
+
+html[dir="rtl"] .p2__num,
+html[dir="rtl"] .p2__obj,
+html[dir="rtl"] .p2__kicker,
+html[dir="rtl"] .p2__hint,
+html[dir="rtl"] .p2__stack,
+html[dir="rtl"] .p2__endlink {
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[dir="rtl"] .p2__title {
+  letter-spacing: 0;
+  line-height: 1.35;
+  max-width: 18ch;
+}
+
+html[dir="rtl"] .p2__name {
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] .p2__line {
+  line-height: 1.85;
+  max-width: 32ch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p2__chapter {
+    transition: none;
+  }
+}

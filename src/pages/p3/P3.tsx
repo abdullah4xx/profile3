@@ -84,7 +84,7 @@ export default function P3() {
     setOpen(i)
   }
 
-  const current = shown !== null ? items[shown] : null
+  const current = shown !== null && items[shown]?.project ? items[shown] : null
 
   return (
     <div className="p3" ref={root}>
@@ -94,6 +94,7 @@ export default function P3() {
             progress={progress}
             pointer={pointer}
             active={shown}
+            focus={shown ?? near}
             onHover={setHover}
             onOpen={setOpen}
           />

@@ -89,7 +89,7 @@ export type PeakDef = {
 export const PEAK_DEFS: PeakDef[] = [
   { projectId: 'Audix', x: -168, z: -80, amp: 116, spread: 84 },
   { projectId: 'GlassTodo', x: 158, z: -190, amp: 134, spread: 78 },
-  { projectId: 'Futurity', x: -186, z: -300, amp: 108, spread: 92 },
+  { projectId: 'futurity', x: -186, z: -300, amp: 108, spread: 92 },
   { projectId: 'chalk', x: 166, z: -400, amp: 140, spread: 76 },
   { projectId: 'computer-use-mcp', x: -178, z: -495, amp: 114, spread: 88 },
   { projectId: 'widget-lab', x: 162, z: -580, amp: 132, spread: 80 },

@@ -9,6 +9,7 @@ type Props = {
   progress: RefObject<number>
   pointer: RefObject<Pointer>
   active: number | null
+  focus: number
   onHover: (index: number | null) => void
   onOpen: (index: number) => void
 }
@@ -68,18 +69,22 @@ function Sky() {
 
 /* ------------------------------------------------------------------- rig */
 
-function Rig({ progress, pointer, reduced }: Omit<Props, 'active' | 'onHover' | 'onOpen'> & { reduced: boolean }) {
+function Rig({ progress, pointer, focus, reduced }: Omit<Props, 'active' | 'onHover' | 'onOpen'> & { reduced: boolean }) {
   const { camera, size, invalidate } = useThree()
   const look = useRef(new THREE.Vector3())
   const from = useRef(new THREE.Vector3())
   const to = useRef(new THREE.Vector3())
   const wantLook = useRef(new THREE.Vector3())
   const ready = useRef(false)
+  const portrait = useRef(false)
+  const focusRef = useRef(focus)
+  focusRef.current = focus
 
-  // Portrait gets a wider vertical field so the ridge still fills the width.
+  // Portrait turns to face the peak it is passing; landscape looks down the basin.
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera
-    cam.fov = size.width / size.height < 1 ? 60 : 44
+    portrait.current = size.width / size.height < 1
+    cam.fov = portrait.current ? 64 : 44
     cam.updateProjectionMatrix()
   }, [camera, size])
 
@@ -88,6 +93,23 @@ function Rig({ progress, pointer, reduced }: Omit<Props, 'active' | 'onHover' | 
     const ahead = path.getPointAt(Math.min(1, t + 0.05))
     const px = pointer.current.x
     const py = pointer.current.y
+    if (portrait.current) {
+      // Portrait: stand back down the basin and look up at the peak it is passing,
+      // so the summit sits against the sky instead of filling the frame.
+      const peak = peaks[focusRef.current] ?? peaks[0]
+      const back = path.getPointAt(Math.max(0, t - 0.1))
+      outPos.set(
+        back.x + px * 2 + Math.sin(t * 19) * drift * 0.4,
+        back.y + 40 - py * 1.2 + Math.cos(t * 23) * drift * 0.3,
+        back.z,
+      )
+      outLook.set(
+        ahead.x * 0.26 + peak.x * 0.74,
+        peak.apex * 0.8 + 6 + py * 3,
+        ahead.z * 0.2 + peak.z * 0.8,
+      )
+      return
+    }
     outPos.set(
       p.x + px * 2.6 + Math.sin(t * 19) * drift * 0.5,
       p.y - py * 1.5 + Math.cos(t * 23) * drift * 0.35,
@@ -201,7 +223,7 @@ function Markers({ active, onHover, onOpen }: Pick<Props, 'active' | 'onHover' |
 
 /* ------------------------------------------------------------------ scene */
 
-export default function Scene({ progress, pointer, active, onHover, onOpen }: Props) {
+export default function Scene({ progress, pointer, active, focus, onHover, onOpen }: Props) {
   const gl = useThree((s) => s.gl)
   const reduced = useMemo(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -222,7 +244,7 @@ export default function Scene({ progress, pointer, active, onHover, onOpen }: Pr
       <directionalLight position={[200, 60, 160]} color="#7b8aa6" intensity={0.45} />
       <Land />
       <Markers active={active} onHover={onHover} onOpen={onOpen} />
-      <Rig progress={progress} pointer={pointer} reduced={reduced} />
+      <Rig progress={progress} pointer={pointer} focus={focus} reduced={reduced} />
     </>
   )
 }
