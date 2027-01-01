@@ -1,21 +1,20 @@
 import { useLocation } from '../lib/router'
+import { pages } from '../pages/registry'
 import './switcher.css'
-
-const options = [
-  { id: '1', href: '/', label: 'One' },
-  { id: '2', href: '/b', label: 'Two' },
-  { id: '3', href: '/c', label: 'Three' },
-]
 
 export default function Switcher() {
   const { path } = useLocation()
-  const current = path.startsWith('/b') ? '/b' : path.startsWith('/c') ? '/c' : '/'
+  const clean = path.replace(/\/+$/, '') || '/'
   return (
     <nav className="sw" aria-label="Directions">
-      {options.map((o) => (
-        <a key={o.id} className={`sw__i${current === o.href ? ' is-on' : ''}`} href={o.href}>
-          <span className="sw__n">{o.id}</span>
-          <span className="sw__t">{o.label}</span>
+      <a className={"sw__i" + (clean === "/" ? " is-on" : "")} href="/">
+        <span className="sw__n">0</span>
+        <span className="sw__t">Current</span>
+      </a>
+      {pages.map((p) => (
+        <a key={p.id} className={"sw__i" + (clean === p.href ? " is-on" : "")} href={p.href}>
+          <span className="sw__n">{p.id.replace('p', '')}</span>
+          <span className="sw__t">{p.label}</span>
         </a>
       ))}
     </nav>

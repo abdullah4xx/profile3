@@ -16,6 +16,12 @@ import Lab from './sections/lab/Lab'
 import Palette from './sections/palette/Palette'
 import B from './directions/b/B'
 import C from './directions/c/C'
+import P1 from './pages/p1/P1'
+import P2 from './pages/p2/P2'
+import P3 from './pages/p3/P3'
+import P4 from './pages/p4/P4'
+import P5 from './pages/p5/P5'
+import P6 from './pages/p6/P6'
 import Switcher from './directions/Switcher'
 import './styles/index.css'
 
@@ -30,7 +36,8 @@ function Skip() {
 
 export default function App() {
   const { locale, path } = useLocation()
-  const isAlt = path.startsWith('/b') || path.startsWith('/c')
+  const clean = path.replace(/\/+$/, '') || '/'
+  const isAlt = clean !== '/'
   useReveal()
 
   useEffect(() => {
@@ -45,7 +52,7 @@ export default function App() {
       <Cursor />
       {!isAlt && <Header locale={locale} path={path} />}
       <main id="main">
-        {path.startsWith('/b') ? <B /> : path.startsWith('/c') ? <C /> : (
+        {clean === '/b' ? <B /> : clean === '/c' ? <C /> : clean === '/1' ? <P1 /> : clean === '/2' ? <P2 /> : clean === '/3' ? <P3 /> : clean === '/4' ? <P4 /> : clean === '/5' ? <P5 /> : clean === '/6' ? <P6 /> : (
         <>
         <Hero />
         <Chapters />

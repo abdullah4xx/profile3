@@ -1,0 +1,16 @@
+/
+  Cache-Control: no-store
+/index.html
+  Cache-Control: no-store
+/ar
+  Cache-Control: no-store
+/ar/*
+  Cache-Control: no-store
+/b
+  Cache-Control: no-store
+/b/*
+  Cache-Control: no-store
+/c
+  Cache-Control: no-store
+/c/*
+  Cache-Control: no-store
