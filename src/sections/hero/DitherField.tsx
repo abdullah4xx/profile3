@@ -25,9 +25,9 @@ export default function DitherField() {
     let dead = false
 
     const hash = (x: number, y: number) => {
-      let n = x * 374761393 + y * 668265263
-      n = (n ^ (n >> 13)) * 1274126177
-      return ((n ^ (n >> 16)) >>> 0) / 4294967295
+      let n = Math.imul(x, 374761393) + Math.imul(y, 668265263)
+      n = Math.imul(n ^ (n >>> 13), 1274126177)
+      return ((n ^ (n >>> 16)) >>> 0) / 4294967296
     }
 
     const noise = (x: number, y: number) => {
@@ -77,7 +77,7 @@ export default function DitherField() {
           const nx = i * 0.052 + mx
           const ny = j * 0.074 + my
           let v = fbm(nx + drift * 1.3, ny - drift * 0.8)
-          v = (v - 0.34) * 2.1
+          v = (v - 0.3) * 2.2
           if (v <= 0.03) continue
 
           const cx = i * cell + cell / 2
@@ -91,7 +91,7 @@ export default function DitherField() {
           const radius = cell * 0.44 * a
           ctx.beginPath()
           ctx.arc(cx, cy, radius, 0, 6.283185)
-          ctx.fillStyle = `rgba(242,238,231,${(a * 0.5).toFixed(3)})`
+          ctx.fillStyle = `rgba(242,238,231,${(a * 0.55).toFixed(3)})`
           ctx.fill()
         }
       }
@@ -114,8 +114,9 @@ export default function DitherField() {
     }
 
     resize()
+    draw(performance.now())
     if (reduce) {
-      draw(0)
+      // static frame only
     } else {
       raf = requestAnimationFrame(loop)
       window.addEventListener('pointermove', onPointer, { passive: true })
@@ -131,7 +132,7 @@ export default function DitherField() {
 
     const ro = new ResizeObserver(() => {
       resize()
-      if (reduce) draw(0)
+      draw(performance.now())
     })
     ro.observe(canvas)
 

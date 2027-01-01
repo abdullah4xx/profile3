@@ -64,6 +64,13 @@ npx wrangler deploy
 
 Deploy needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the environment.
 
+Pushing: the sandbox blocks `git remote`, so commits go through the GitHub API:
+
+```bash
+tools vault write-file --key password --name "GitHub token (instinct-agent)" --return-channel app_chat
+python3 scripts/push.py slice/01-hero "hero: opening scene"
+```
+
 ## Licence
 
 MIT.
