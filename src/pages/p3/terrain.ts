@@ -11,7 +11,7 @@ import * as THREE from 'three'
  * composition already decided.
  */
 
-export const EXTENT = { minX: -480, maxX: 480, minZ: -640, maxZ: 200, segX: 120, segZ: 120 }
+export const EXTENT = { minX: -480, maxX: 480, minZ: -640, maxZ: 200, segX: 96, segZ: 96 }
 
 /* ------------------------------------------------------------------ noise */
 
