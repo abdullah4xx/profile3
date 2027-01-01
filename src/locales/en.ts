@@ -32,6 +32,8 @@ const en = {
   'nav.work': 'Work',
   'nav.about': 'About',
   'nav.contact': 'Contact',
+  'nav.directions': 'Directions',
+  'nav.current': 'Current',
   'locale.switch': 'العربية',
   'locale.label': 'Switch language',
 

@@ -31,6 +31,8 @@ const ar: Record<string, string> = {
   'nav.work': 'الأعمال',
   'nav.about': 'نبذة',
   'nav.contact': 'تواصل',
+  'nav.directions': 'الاتجاهات',
+  'nav.current': 'الحالي',
   'locale.switch': 'English',
   'locale.label': 'تغيير اللغة',
 

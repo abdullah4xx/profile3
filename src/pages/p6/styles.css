@@ -184,6 +184,12 @@
   line-height: 1;
 }
 
+/* In Arabic the way out points left, so the arrow mirrors with the text. */
+html[dir='rtl'] .p6__open-arrow {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
 /* ---------- rail: where the camera is ----------------------------------- */
 
 /* Inside the band, on the inline-end side, so the dots never sit on the
