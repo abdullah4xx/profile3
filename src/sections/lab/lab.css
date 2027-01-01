@@ -1,0 +1,294 @@
+/* ============================================================
+   Playground — three live pieces, hairline grid, no cards.
+   ============================================================ */
+
+.lab__lead {
+  max-width: 56ch;
+  margin-top: var(--sp-5);
+  color: var(--ink-2);
+  font-size: clamp(14px, 1.1vw, 16px);
+  text-wrap: pretty;
+}
+
+.lab__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: var(--sp-7);
+  border-top: 1px solid var(--line);
+}
+
+.lab__wide {
+  grid-column: 1 / -1;
+  padding-block: var(--sp-7) var(--sp-8);
+  border-bottom: 1px solid var(--line);
+}
+
+.lab__half {
+  min-width: 0;
+  padding-block: var(--sp-7) var(--sp-8);
+  border-bottom: 1px solid var(--line);
+}
+
+.lab__wide + .lab__half {
+  padding-inline-end: clamp(16px, 2.4vw, 32px);
+}
+
+.lab__half + .lab__half {
+  padding-inline-start: clamp(16px, 2.4vw, 32px);
+  border-inline-start: 1px solid var(--line);
+}
+
+/* ---------- plate ---------- */
+
+.plate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.plate__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--sp-3);
+}
+
+.plate__num {
+  color: var(--muted);
+}
+
+.plate__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(20px, 1.9vw, 27px);
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+}
+
+.plate__read.mono {
+  direction: ltr;
+  unicode-bidi: isolate;
+  color: var(--ink-2);
+  white-space: nowrap;
+  text-transform: none;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.plate__sep {
+  color: var(--muted);
+}
+
+.plate__note {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 48ch;
+  text-wrap: pretty;
+}
+
+.plate__stage {
+  margin-top: var(--sp-2);
+}
+
+.plate__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+
+.plate__hint {
+  flex: 1 1 220px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  max-width: 44ch;
+}
+
+.plate__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* ---------- controls ---------- */
+
+.lab-btn {
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  transition:
+    color 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    background-color 0.25s var(--ease);
+}
+
+.lab-btn:hover {
+  color: var(--ink);
+  border-color: var(--ink-2);
+  background-color: rgba(242, 238, 231, 0.04);
+}
+
+.lab-btn[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: rgba(255, 74, 28, 0.5);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.lab-btn--num {
+  min-width: 54px;
+  padding-inline: 10px;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- 01 weight ---------- */
+
+.lab-w {
+  position: relative;
+  padding-block: var(--sp-4) var(--sp-5);
+  cursor: crosshair;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.lab-w__line {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(30px, 5.4vw, 78px);
+  line-height: 1.02;
+  letter-spacing: -0.028em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.lab-w__l {
+  font-variation-settings: "wght" 400;
+  font-weight: 400;
+}
+
+/* ---------- 02 pendulum ---------- */
+
+.lab-p {
+  position: relative;
+  height: clamp(216px, 24vw, 300px);
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.lab-p__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- 03 lattice ---------- */
+
+.lab-l {
+  position: relative;
+  height: clamp(240px, 26vw, 320px);
+  touch-action: pan-y;
+}
+
+.lab-l__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lab-l__input {
+  min-height: 44px;
+  width: 164px;
+  max-width: 100%;
+  padding-inline: var(--sp-3);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-2);
+  background-color: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.lab-l__input::placeholder {
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+.lab-l__input:focus-visible {
+  border-color: var(--accent);
+}
+
+.lab-l__rules {
+  display: flex;
+  gap: var(--sp-1);
+}
+
+/* ---------- arabic ---------- */
+
+[dir="rtl"] .lab-w__line {
+  font-family: var(--font-ar-body);
+  letter-spacing: 0;
+  line-height: 1.45;
+  font-size: clamp(26px, 4.4vw, 62px);
+}
+
+[dir="rtl"] .plate__hint {
+  letter-spacing: 0;
+}
+
+/* ---------- narrow ---------- */
+
+@media (max-width: 900px) {
+  .lab__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab__wide + .lab__half {
+    padding-inline-end: 0;
+  }
+
+  .lab__half + .lab__half {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .lab-p,
+  .lab-l {
+    height: clamp(200px, 46vw, 280px);
+  }
+}
+
+@media (max-width: 560px) {
+  .lab__wide,
+  .lab__half {
+    padding-block: var(--sp-6) var(--sp-7);
+  }
+
+  .plate__head {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: var(--sp-1);
+  }
+
+  .plate__read {
+    grid-column: 1 / -1;
+  }
+
+  .lab-w__line {
+    font-size: clamp(26px, 8.2vw, 44px);
+  }
+}
