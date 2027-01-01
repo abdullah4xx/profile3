@@ -1,0 +1,309 @@
+/* ---------------------------------------------------------------------------
+   Slice 05 — Arabic and right-to-left.
+
+   Loaded from src/i18n/index.tsx, so it ships with the page and needs no edit
+   to src/styles/index.css. Every rule is scoped to html[dir="rtl"]: nothing
+   here can reach the English page, and the specificity (element + attribute +
+   class) beats the section stylesheets whatever order the bundler emits them
+   in, so this file does not depend on being imported last.
+
+   Conventions for the other slices:
+   - Lay out with logical properties (margin-inline-start, inset-inline,
+     padding-block). Grid and flex then follow the text direction on their own
+     and need nothing here.
+   - An arrow that points forward or outward is mirrored for free if it carries
+     class "arrow" or attribute data-flip. A new arrow with its own class gets a
+     line in section 9.
+   - Numbers that a person reads should go through n() from useI18n(), so they
+     are Arabic-Indic in Arabic and Latin in English. Latin numerals in a page
+     of Arabic are the single most common tell of a half-translated site.
+   - Arabic type is not Latin type with different letters: Naskh needs a larger
+     size and a taller line, and Aref Ruqaa needs vertical room or its
+     descenders collide with the next line. Both are handled here.
+   --------------------------------------------------------------------------- */
+
+/* ---------- 1. type: per-glyph fallback ---------------------------------- */
+
+/* Latin stays Latin, Arabic takes the Arabic face, inside the same element.
+   Instrument Serif and Inter Tight carry no Arabic glyphs, so the Arabic word
+   falls through to the face after them, and a mixed line ("أدوات بلغة Kotlin")
+   keeps both scripts at their proper weight. */
+html[dir="rtl"] {
+  --font-display: "Instrument Serif", "Aref Ruqaa", serif;
+  --font-sans: "Inter Tight", "Noto Naskh Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Noto Naskh Arabic", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Naskh sits smaller on the body than Inter Tight at the same size, and its
+   marks need air between lines. */
+html[dir="rtl"] body {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.9;
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] .mono {
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[dir="rtl"] .hdr__nav {
+  font-size: 12.5px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ---------- 2. display type --------------------------------------------- */
+
+/* Aref Ruqaa is a calligraphic face: its ascenders and descenders run well
+   outside a 1em line box, so every size that uses it gets a line-height with
+   room in it. Sizes drop slightly against the Latin scale because Arabic
+   letterforms are wider and the same clamp would overflow. */
+html[dir="rtl"] .hero__name {
+  font-size: clamp(44px, 9.4vw, 138px);
+  line-height: 1.22;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+}
+
+/* The hero masks each line with overflow: hidden and slides the word up from
+   112% below. Ruqaa's descenders would be cut by that box, so the mask goes
+   and the word fades in place instead. */
+html[dir="rtl"] .hero__line {
+  overflow: visible;
+  padding-block-end: 0;
+}
+
+html[dir="rtl"] .hero__word {
+  animation-name: hero-rise-rtl;
+  animation-fill-mode: both;
+}
+
+/* Ruqaa has no italic, and a synthesised oblique on Arabic is a smear. The
+   second line gets the real 700 cut instead, which is the contrast the Latin
+   page gets from its italic. */
+html[dir="rtl"] .hero__word--alt {
+  font-style: normal;
+  font-weight: 700;
+}
+
+@keyframes hero-rise-rtl {
+  from {
+    opacity: 0;
+    transform: translateY(0.14em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html[dir="rtl"] .section-head h2 {
+  font-size: clamp(26px, 3vw, 40px);
+  line-height: 1.34;
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] .chapters__name {
+  font-size: clamp(24px, 3vw, 40px);
+  line-height: 1.36;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+}
+
+html[dir="rtl"] .work__name {
+  font-size: clamp(20px, 2.1vw, 29px);
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] .contact__lead {
+  font-size: clamp(26px, 3.6vw, 46px);
+  line-height: 1.5;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+}
+
+html[dir="rtl"] .hero__claim {
+  font-size: clamp(15px, 1.1vw, 17px);
+  line-height: 1.95;
+}
+
+html[dir="rtl"] .work__desc {
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+html[dir="rtl"] .about__body p {
+  line-height: 1.95;
+}
+
+html[dir="rtl"] .about__fact dd {
+  line-height: 1.75;
+}
+
+html[dir="rtl"] .work__lead,
+html[dir="rtl"] .contact__lead {
+  text-wrap: pretty;
+}
+
+/* ---------- 3. chrome ---------------------------------------------------- */
+
+html[dir="rtl"] .skip {
+  left: auto;
+  right: -9999px;
+}
+
+html[dir="rtl"] .skip:focus {
+  left: auto;
+  right: 12px;
+}
+
+/* transform-origin does not accept logical keywords, so the underline and the
+   progress bar grow from the centre in both directions unless told otherwise. */
+html[dir="rtl"] .hdr__nav a::after {
+  transform-origin: right;
+}
+
+html[dir="rtl"] .hdr__progress {
+  transform-origin: right;
+}
+
+/* ---------- 4. hero ----------------------------------------------------- */
+
+/* The dither field is masked to the upper right on the English page; mirror it
+   so the light falls on the side the name starts from. */
+html[dir="rtl"] .hero__field {
+  -webkit-mask-image: radial-gradient(
+    66% 58% at 26% 26%,
+    #000 0%,
+    rgba(0, 0, 0, 0.55) 46%,
+    transparent 76%
+  );
+  mask-image: radial-gradient(66% 58% at 26% 26%, #000 0%, rgba(0, 0, 0, 0.55) 46%, transparent 76%);
+}
+
+/* The scroll tick travels with the reading direction. */
+html[dir="rtl"] .hero__track {
+  direction: rtl;
+}
+
+html[dir="rtl"] .hero__tick {
+  animation-name: hero-track-rtl;
+}
+
+@keyframes hero-track-rtl {
+  0% {
+    transform: translateX(100%);
+  }
+  55%,
+  100% {
+    transform: translateX(calc(-100vw - 100%));
+  }
+}
+
+/* ---------- 5. chapters -------------------------------------------------- */
+
+html[dir="rtl"] .chapters__link::before {
+  background: linear-gradient(270deg, rgba(242, 238, 231, 0.05), rgba(242, 238, 231, 0) 62%);
+}
+
+html[dir="rtl"] .chapters__link:hover .chapters__name {
+  transform: translateX(-10px);
+}
+
+/* ---------- 6. work ------------------------------------------------------ */
+
+html[dir="rtl"] .work__link:hover .work__name {
+  transform: translateX(-8px);
+}
+
+/* ---------- 7. contact --------------------------------------------------- */
+
+html[dir="rtl"] .contact__link {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+/* ---------- 8. the language switch --------------------------------------- */
+
+/* The switch is this slice's control. Its box stays as drawn, but the target
+   is padded out to 44px in both directions: chrome.css leaves it at 29px,
+   which is under the size a thumb needs. */
+.hdr__lang,
+.ftr__lang {
+  position: relative;
+}
+
+.hdr__lang::after,
+.ftr__lang::after {
+  content: "";
+  position: absolute;
+  inset-block: -8px;
+  inset-inline: -6px;
+  border-radius: 100px;
+}
+
+/* ---------- 9. arrows ---------------------------------------------------- */
+
+/* Forward arrows point left, outward arrows point up-left. The transform is
+   repeated on hover because the hover rules in the section sheets set a
+   translate of their own and would otherwise drop the mirror. */
+html[dir="rtl"] .chapters__arrow,
+html[dir="rtl"] .work__go,
+html[dir="rtl"] .contact__link-arrow,
+html[dir="rtl"] .arrow,
+html[dir="rtl"] [data-flip] {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+html[dir="rtl"] .chapters__link:hover .chapters__arrow {
+  transform: scaleX(-1) translateX(4px);
+}
+
+html[dir="rtl"] .work__link:hover .work__go {
+  transform: scaleX(-1) translate(3px, -3px);
+}
+
+html[dir="rtl"] .contact__link:hover .contact__link-arrow {
+  transform: scaleX(-1) translate(3px, -3px);
+}
+
+/* A new arrow in a later slice is mirrored without a line here if its class
+   ends in __arrow or __go. */
+html[dir="rtl"] :is([class*="__arrow"], [class*="__go"]) {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+/* ---------- 10. narrow screens ------------------------------------------ */
+
+@media (max-width: 900px) {
+  html[dir="rtl"] .hero__name {
+    font-size: clamp(40px, 12.6vw, 84px);
+    line-height: 1.34;
+  }
+
+  html[dir="rtl"] .contact__lead {
+    font-size: clamp(24px, 7vw, 34px);
+    line-height: 1.5;
+  }
+
+  html[dir="rtl"] .chapters__name {
+    font-size: clamp(22px, 6.4vw, 32px);
+  }
+}
+
+@media (max-width: 480px) {
+  html[dir="rtl"] body {
+    font-size: 16.5px;
+    line-height: 1.85;
+  }
+
+  html[dir="rtl"] .hero__name {
+    font-size: clamp(38px, 13vw, 64px);
+  }
+}
