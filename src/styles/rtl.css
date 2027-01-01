@@ -77,6 +77,13 @@ html[dir="rtl"] .hero__line {
 }
 
 html[dir="rtl"] .hero__word {
+  /* The Latin hero hides its word by pushing it 112% down inside a clipped
+     line box. Arabic shows that box, because Ruqaa's descenders need the room,
+     so the resting transform has to be identity here: if the entrance
+     animation does not run (a screenshot tool that disables animations, a
+     paused or background tab, a browser that drops it) the name must still sit
+     where it belongs instead of landing across the claim. */
+  transform: none;
   animation-name: hero-rise-rtl;
   animation-fill-mode: both;
 }
