@@ -95,7 +95,7 @@ export default function P4() {
                   <span className="p4__rown">{card.name}</span>
                   <span className="p4__rowl">{card.line}</span>
                   <span className="p4__rowg" aria-hidden="true">
-                    &#8599;
+                    {locale === 'ar' ? '\u2196' : '\u2197'}
                   </span>
                 </a>
               </li>
