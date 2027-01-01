@@ -167,5 +167,8 @@ svg {
 }
 
 [dir="rtl"] .mono {
+  font-family: var(--font-ar-body);
+  font-size: 12px;
   letter-spacing: 0;
+  text-transform: none;
 }

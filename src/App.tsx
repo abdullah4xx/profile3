@@ -13,6 +13,7 @@ import About from './sections/about/About'
 import Contact from './sections/contact/Contact'
 import Case from './sections/case/Case'
 import Lab from './sections/lab/Lab'
+import Palette from './sections/palette/Palette'
 import './styles/index.css'
 
 function Skip() {
@@ -49,6 +50,7 @@ export default function App() {
         <Case />
       </main>
       <Footer locale={locale} path={path} />
+      <Palette />
     </I18nProvider>
   )
 }
