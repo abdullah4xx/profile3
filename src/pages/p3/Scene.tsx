@@ -217,7 +217,7 @@ export default function Scene({ progress, pointer, active, onHover, onOpen }: Pr
     <>
       <fog attach="fog" args={['#15161b', 190, 560]} />
       <Sky />
-      <hemisphereLight args={['#535d6e', '#0d0d10', 1.45]} />
+      <hemisphereLight args={['#5b6577', '#1c1d22', 1.6]} />
       <directionalLight position={[SUN.x * 300, SUN.y * 300, SUN.z * 300]} color="#f7ece0" intensity={1.75} />
       <directionalLight position={[200, 60, 160]} color="#7b8aa6" intensity={0.45} />
       <Land />

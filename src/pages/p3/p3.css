@@ -147,10 +147,9 @@
 /* ------------------------------------------------------------------- card */
 
 .p3__card {
-  grid-column: 2;
-  grid-row: 3;
-  align-self: end;
-  justify-self: end;
+  position: absolute;
+  inset-block-end: clamp(20px, 2.4vw, 40px);
+  inset-inline-end: var(--gutter);
   width: min(320px, 82vw);
   padding: var(--sp-4);
   border: 1px solid var(--line);
@@ -292,14 +291,11 @@
   }
 
   .p3__card {
-    position: absolute;
     inset-inline: var(--gutter);
-    bottom: 96px;
+    inset-block-end: 96px;
     width: auto;
     max-height: 42svh;
     overflow-y: auto;
-    align-self: auto;
-    justify-self: auto;
   }
 
   .p3__progress {
