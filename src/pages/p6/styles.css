@@ -87,8 +87,8 @@
   inset-block-end: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
-  padding: var(--sp-6) var(--gutter) clamp(72px, 11vh, 92px);
+  gap: var(--sp-2);
+  padding: var(--sp-5) var(--gutter) clamp(64px, 9vh, 80px);
   isolation: isolate;
 }
 
@@ -103,8 +103,9 @@
   pointer-events: none;
   background: linear-gradient(
     to top,
-    rgba(10, 10, 11, 0.95) 0%,
-    rgba(10, 10, 11, 0.88) 55%,
+    rgba(10, 10, 11, 0.97) 0%,
+    rgba(10, 10, 11, 0.94) 42%,
+    rgba(10, 10, 11, 0.55) 80%,
     rgba(10, 10, 11, 0) 100%
   );
 }
@@ -134,7 +135,7 @@
 .p6__title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(30px, 8.2vw, 54px);
+  font-size: clamp(26px, 7.4vw, 54px);
   line-height: 0.98;
   letter-spacing: -0.01em;
 }
@@ -245,12 +246,17 @@ html[dir='rtl'] .p6__open {
 
 @media (max-width: 380px) {
   .p6__band {
-    padding-block-start: var(--sp-5);
-    gap: var(--sp-2);
+    padding-block-start: var(--sp-4);
+    gap: var(--sp-1);
   }
 
   .p6__panel {
     gap: var(--sp-1);
+  }
+
+  .p6__desc {
+    font-size: 13px;
+    line-height: 1.45;
   }
 
   .p6__name {
