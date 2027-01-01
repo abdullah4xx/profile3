@@ -14,6 +14,13 @@ import Contact from './sections/contact/Contact'
 import Case from './sections/case/Case'
 import Lab from './sections/lab/Lab'
 import Palette from './sections/palette/Palette'
+import P1 from './pages/p1/P1'
+import P2 from './pages/p2/P2'
+import P3 from './pages/p3/P3'
+import P4 from './pages/p4/P4'
+import P5 from './pages/p5/P5'
+import P6 from './pages/p6/P6'
+import Switcher from './directions/Switcher'
 import './styles/index.css'
 
 function Skip() {
@@ -27,6 +34,8 @@ function Skip() {
 
 export default function App() {
   const { locale, path } = useLocation()
+  const clean = path.replace(/\/+$/, '') || '/'
+  const isAlt = clean !== '/'
   useReveal()
 
   useEffect(() => {
@@ -39,8 +48,10 @@ export default function App() {
       <Skip />
       <Grain />
       <Cursor />
-      <Header locale={locale} path={path} />
+      {!isAlt && <Header locale={locale} path={path} />}
       <main id="main">
+        {clean === '/1' ? <P1 /> : clean === '/2' ? <P2 /> : clean === '/3' ? <P3 /> : clean === '/4' ? <P4 /> : clean === '/5' ? <P5 /> : clean === '/6' ? <P6 /> : (
+        <>
         <Hero />
         <Chapters />
         <Work />
@@ -48,9 +59,12 @@ export default function App() {
         <About />
         <Contact />
         <Case />
+        </>
+        )}
       </main>
-      <Footer locale={locale} path={path} />
+      {!isAlt && <Footer locale={locale} path={path} />}
       <Palette />
+      <Switcher />
     </I18nProvider>
   )
 }
