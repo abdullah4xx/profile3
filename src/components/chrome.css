@@ -49,20 +49,21 @@
 
 /* ---------- skip ---------- */
 .skip {
-  position: absolute;
-  left: -9999px;
-  top: 0;
+  position: fixed;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
   z-index: 80;
   background: var(--ink);
   color: var(--bg);
   padding: 10px 16px;
   font-family: var(--font-mono);
   font-size: 12px;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .skip:focus {
-  left: 12px;
-  top: 12px;
+  clip-path: none;
 }
 
 /* ---------- header ---------- */
@@ -150,7 +151,7 @@
   height: 1px;
   background: var(--accent);
   transform: scaleX(0);
-  transform-origin: inline-start;
+  transform-origin: left;
   transition: transform 0.4s var(--ease-out);
 }
 
@@ -199,7 +200,7 @@
   width: 100%;
   background: var(--accent);
   transform: scaleX(0);
-  transform-origin: inline-start;
+  transform-origin: left;
 }
 
 /* ---------- footer ---------- */

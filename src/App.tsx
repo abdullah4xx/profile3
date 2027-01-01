@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from './lib/router'
-import { I18nProvider } from './i18n'
+import { I18nProvider, useI18n } from './i18n'
 import { useReveal } from './lib/reveal'
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -11,7 +11,17 @@ import Chapters from './sections/chapters/Chapters'
 import Work from './sections/work/Work'
 import About from './sections/about/About'
 import Contact from './sections/contact/Contact'
+import Case from './sections/case/Case'
 import './styles/index.css'
+
+function Skip() {
+  const { t } = useI18n()
+  return (
+    <a className="skip" href="#main">
+      {t('ui.skip')}
+    </a>
+  )
+}
 
 export default function App() {
   const { locale, path } = useLocation()
@@ -24,9 +34,7 @@ export default function App() {
 
   return (
     <I18nProvider locale={locale}>
-      <a className="skip" href="#main">
-        Skip to content
-      </a>
+      <Skip />
       <Grain />
       <Cursor />
       <Header locale={locale} path={path} />
@@ -36,6 +44,7 @@ export default function App() {
         <Work />
         <About />
         <Contact />
+        <Case />
       </main>
       <Footer locale={locale} path={path} />
     </I18nProvider>
