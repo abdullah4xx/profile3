@@ -1,0 +1,333 @@
+/* ---------------------------------------------------------------------------
+   Page 1 — the corridor. The text half.
+
+   The canvas is one fixed layer at the back; the flow in front of it is the
+   scroll container, one viewport per step. Everything here is laid out with
+   logical properties so the Arabic page mirrors without a second set of rules.
+   --------------------------------------------------------------------------- */
+
+.p1 {
+  --p1-pad: clamp(20px, 4.2vw, 64px);
+  /* room for the fixed direction switcher under the last line */
+  --p1-floor: calc(84px + env(safe-area-inset-bottom, 0px));
+  position: relative;
+}
+
+/* ---------- the scene ---------------------------------------------------- */
+
+.p1__stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: #060607;
+}
+
+/* ---------- the flow ----------------------------------------------------- */
+
+.p1__flow {
+  position: relative;
+  z-index: 1;
+  height: 100vh;
+  height: 100svh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scroll-snap-type: y proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.p1__flow::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.p1__step {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--p1-pad);
+  padding-block-end: var(--p1-floor);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.p1__panel {
+  display: grid;
+  gap: var(--sp-3);
+  justify-items: start;
+  align-content: end;
+  max-width: min(56ch, 100%);
+  padding-inline-end: clamp(20px, 4vw, 56px);
+}
+
+/* ---------- type --------------------------------------------------------- */
+
+.p1__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(40px, 8.4vw, 112px);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  max-width: 15ch;
+  text-wrap: balance;
+}
+
+.p1__title--end {
+  font-size: clamp(32px, 6vw, 76px);
+}
+
+.p1__name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(34px, 7.2vw, 96px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+.p1__line {
+  color: var(--ink-2);
+  font-size: clamp(15px, 1.35vw, 18px);
+  line-height: 1.55;
+  max-width: 40ch;
+  text-wrap: pretty;
+}
+
+.p1__count,
+.p1__depth,
+.p1__mark {
+  color: var(--muted);
+}
+
+.p1__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--muted);
+}
+
+.p1__hint span {
+  animation: p1-drift 2.6s var(--ease) infinite;
+}
+
+@keyframes p1-drift {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(4px);
+    opacity: 1;
+  }
+}
+
+/* ---------- links -------------------------------------------------------- */
+
+.p1__link,
+.p1__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  color: var(--ink);
+  border-block-end: 1px solid var(--line-2);
+  transition: color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease);
+}
+
+.p1__back {
+  color: var(--muted);
+  border-block-end-color: transparent;
+}
+
+.p1__link:hover {
+  color: var(--accent);
+  border-block-end-color: var(--accent);
+}
+
+.p1__back:hover {
+  color: var(--ink);
+}
+
+.p1__arrow {
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.p1__link:hover .p1__arrow {
+  transform: translate(2px, -2px);
+}
+
+/* ---------- head --------------------------------------------------------- */
+
+.p1__head {
+  position: fixed;
+  z-index: 5;
+  inset-block-start: 0;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--p1-pad);
+  padding-block: clamp(14px, 2vw, 22px);
+  pointer-events: none;
+}
+
+.p1__head > * {
+  pointer-events: auto;
+}
+
+.p1__mark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  transition: color var(--dur-2) var(--ease);
+}
+
+.p1__mark:hover {
+  color: var(--ink);
+}
+
+.p1__meta {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 20px);
+}
+
+.p1__lang {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  color: var(--ink);
+  transition: border-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
+}
+
+/* a thumb needs 44px even when the pill is 30 */
+.p1__lang::after {
+  content: "";
+  position: absolute;
+  inset-block: -7px;
+  inset-inline: -6px;
+}
+
+.p1__lang:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- the index of the corridor ------------------------------------ */
+
+.p1__rail {
+  position: fixed;
+  z-index: 5;
+  inset-block-start: 50%;
+  inset-inline-end: max(6px, calc(var(--p1-pad) * 0.28));
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.p1__tick {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.p1__tick-line {
+  display: block;
+  width: 1px;
+  height: 16px;
+  background: var(--line-2);
+  transition: background var(--dur-2) var(--ease), height var(--dur-2) var(--ease);
+}
+
+.p1__tick:hover .p1__tick-line {
+  background: var(--ink);
+}
+
+.p1__tick.is-on .p1__tick-line {
+  background: var(--accent);
+  height: 28px;
+}
+
+/* ---------- Arabic ------------------------------------------------------- */
+
+/* Aref Ruqaa runs well outside a 1em line box, so every size that reaches it
+   gets a taller line and a slightly smaller size than the Latin page. */
+html[dir="rtl"] .p1__title {
+  font-size: clamp(32px, 7vw, 92px);
+  line-height: 1.36;
+  letter-spacing: 0;
+  max-width: 13ch;
+}
+
+html[dir="rtl"] .p1__title--end {
+  font-size: clamp(26px, 5vw, 60px);
+}
+
+html[dir="rtl"] .p1__name {
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] .p1__line {
+  font-size: clamp(15px, 1.3vw, 17px);
+  line-height: 1.9;
+}
+
+html[dir="rtl"] .p1__panel {
+  justify-items: start;
+}
+
+/* ---------- narrow screens ----------------------------------------------- */
+
+@media (max-width: 560px) {
+  .p1__panel {
+    padding-inline-end: 28px;
+  }
+
+  .p1__title {
+    font-size: clamp(32px, 9.4vw, 52px);
+  }
+
+  .p1__name {
+    font-size: clamp(30px, 11vw, 54px);
+  }
+
+  .p1__title--end {
+    font-size: clamp(26px, 8vw, 40px);
+  }
+
+  html[dir="rtl"] .p1__title {
+    font-size: clamp(27px, 8vw, 44px);
+  }
+
+  html[dir="rtl"] .p1__name {
+    font-size: clamp(26px, 9vw, 44px);
+  }
+
+  .p1__rail {
+    inset-inline-end: 0;
+  }
+}
+
+/* ---------- reduced motion ----------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .p1__flow {
+    scroll-behavior: auto;
+  }
+
+  .p1__hint span {
+    animation: none;
+    opacity: 1;
+  }
+}
