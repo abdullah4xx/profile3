@@ -106,37 +106,70 @@ export async function sampleText(
   for (let i = 3; i < data.length; i += 4) if (data[i] > 140) lit++
   if (lit === 0) return null
 
-  const step = Math.max(1, Math.round(Math.sqrt(lit / budget)))
+  // The budget is the count, not a wish: the grid is walked, then the result is
+  // thinned to exactly the budget. Without that a face with thick strokes
+  // silently costs more than a thin one, and the page's work depends on which
+  // language is loaded.
   const rand = random(options.seed ?? 20270101)
-  const found: number[] = []
-  let minX = Infinity
-  let maxX = -Infinity
-  let minY = Infinity
-  let maxY = -Infinity
-
-  for (let py = 0; py < canvas.height; py += step) {
-    for (let px = 0; px < canvas.width; px += step) {
-      // A cell counts when its centre or any of its corners is inked, so thin
-      // strokes in a calligraphic face are not dropped by the grid.
-      const inked =
-        alpha(px, py) > 140 ||
-        alpha(Math.min(canvas.width - 1, px + step - 1), py) > 140 ||
-        alpha(px, Math.min(canvas.height - 1, py + step - 1)) > 140 ||
-        alpha(Math.min(canvas.width - 1, px + step - 1), Math.min(canvas.height - 1, py + step - 1)) > 140
-      if (!inked) continue
-      const jx = (rand() - 0.5) * step * 0.9
-      const jy = (rand() - 0.5) * step * 0.9
-      const x = px + step / 2 + jx
-      const y = py + step / 2 + jy
-      found.push(x, y)
-      if (x < minX) minX = x
-      if (x > maxX) maxX = x
-      if (y < minY) minY = y
-      if (y > maxY) maxY = y
+  const collect = (step: number) => {
+    const found: number[] = []
+    let minX = Infinity
+    let maxX = -Infinity
+    let minY = Infinity
+    let maxY = -Infinity
+    for (let py = 0; py < canvas.height; py += step) {
+      for (let px = 0; px < canvas.width; px += step) {
+        // A cell counts when its centre or any of its corners is inked, so thin
+        // strokes in a calligraphic face are not dropped by the grid.
+        const inked =
+          alpha(px, py) > 140 ||
+          alpha(Math.min(canvas.width - 1, px + step - 1), py) > 140 ||
+          alpha(px, Math.min(canvas.height - 1, py + step - 1)) > 140 ||
+          alpha(Math.min(canvas.width - 1, px + step - 1), Math.min(canvas.height - 1, py + step - 1)) > 140
+        if (!inked) continue
+        const jx = (rand() - 0.5) * step * 0.9
+        const jy = (rand() - 0.5) * step * 0.9
+        const x = px + step / 2 + jx
+        const y = py + step / 2 + jy
+        found.push(x, y)
+        if (x < minX) minX = x
+        if (x > maxX) maxX = x
+        if (y < minY) minY = y
+        if (y > maxY) maxY = y
+      }
     }
+    return { found, minX, maxX, minY, maxY }
   }
 
-  if (found.length === 0) return null
+  let step = Math.max(1, Math.round(Math.sqrt(lit / budget)))
+  let pass = collect(step)
+  for (let tries = 0; tries < 3 && pass.found.length / 2 < budget * 0.92 && step > 1; tries++) {
+    step -= 1
+    pass = collect(step)
+  }
+  if (pass.found.length === 0) return null
+
+  let pairs = pass.found
+  const produced = pairs.length / 2
+  if (produced > budget) {
+    // Thin evenly rather than taking a prefix, which would cut a whole region.
+    const keep = new Uint8Array(produced)
+    let taken = 0
+    while (taken < budget) {
+      const i = Math.floor(rand() * produced)
+      if (!keep[i]) {
+        keep[i] = 1
+        taken++
+      }
+    }
+    const thinned: number[] = []
+    for (let i = 0; i < produced; i++) {
+      if (keep[i]) thinned.push(pairs[i * 2], pairs[i * 2 + 1])
+    }
+    pairs = thinned
+  }
+
+  const { minX, maxX, minY, maxY } = pass
 
   // Normalise on the ink's own box: measureText and the drawn glyphs disagree by
   // a few percent (side bearings, and much more in Aref Ruqaa), and that error is
@@ -144,11 +177,11 @@ export async function sampleText(
   const cx = (minX + maxX) / 2
   const cy = (minY + maxY) / 2
   const span = Math.max(1, maxY - minY)
-  const count = found.length / 2
+  const count = pairs.length / 2
   const positions = new Float32Array(count * 3)
   for (let i = 0; i < count; i++) {
-    positions[i * 3] = (found[i * 2] - cx) / span
-    positions[i * 3 + 1] = (cy - found[i * 2 + 1]) / span
+    positions[i * 3] = (pairs[i * 2] - cx) / span
+    positions[i * 3 + 1] = (cy - pairs[i * 2 + 1]) / span
     positions[i * 3 + 2] = (rand() - 0.5) * 0.02
   }
 

@@ -22,12 +22,32 @@ const PW = 2.2
 const PH = 2.9333
 const SPACING = 8.4
 const FOV = 42
+/** Portrait opens the lens: the same sheet size buys the neighbour, the wires and the floor. */
+const PORTRAIT_FOV = 70
 const FLOOR_Y = -1.78
 const PAPER = '#efe9df'
-const INK = '#161511'
+/** The ink plate reads as a printed block, not a hole punched in the paper. */
+const PLATE = '#8a8275'
 const ACCENT = '#ff4a1c'
 
 const SHEETS = 5
+const CEIL_Y = 3.9
+const BACK_Z = -8.6 - (SHEETS - 1) * SPACING
+/** Portrait: the sheet centre sits this far above the frame centre, as a share of the height. */
+const LIFT = 0.19
+
+/* The room is lit for the wide frame. On a phone the same light leaves the floor
+   and the far wall at the edge of black, so portrait lifts the room surfaces and
+   the ambient a little: the landscape values are untouched. */
+const ROOM: { floor: [string, string]; ceiling: [string, string]; wall: [string, string] } = {
+  floor: ['#131316', '#1c1c21'],
+  ceiling: ['#0e0e10', '#17181c'],
+  wall: ['#151518', '#24252b'],
+}
+
+const wideOf = (aspect: number) => Math.min(1, Math.max(0, (aspect - 0.9) / 0.7))
+const fovOf = (aspect: number) => PORTRAIT_FOV + (FOV - PORTRAIT_FOV) * wideOf(aspect)
+const tanOf = (aspect: number) => Math.tan((fovOf(aspect) * Math.PI) / 360)
 
 /** Where a sheet hangs. A little off the axis, so the path is not a tunnel. */
 function sheetCentre(i: number) {
@@ -37,15 +57,30 @@ function sheetCentre(i: number) {
 /** Printed marks per sheet, in sheet-local units. No letters anywhere. */
 const MARKS: { rule: [number, number, number, number]; plate?: [number, number, number, number] }[] = [
   { rule: [0.42, 0.022, -0.86, 0.62] },
-  { rule: [0.3, 0.022, -0.86, 1.06], plate: [0.92, 0.58, 0.02, -0.24] },
-  { rule: [0.5, 0.022, -0.82, 1.06], plate: [0.72, 0.72, -0.06, -0.2] },
-  { rule: [0.26, 0.022, -0.9, 1.06], plate: [1.0, 0.5, 0.0, -0.3] },
-  { rule: [0.36, 0.022, -0.88, 1.06], plate: [0.6, 0.6, 0.1, -0.16] },
+  { rule: [0.3, 0.022, -0.86, 1.06], plate: [0.5, 0.32, 0.02, -0.24] },
+  { rule: [0.5, 0.022, -0.82, 1.06], plate: [0.44, 0.4, -0.06, -0.2] },
+  { rule: [0.26, 0.022, -0.9, 1.06], plate: [0.56, 0.3, 0.0, -0.3] },
+  { rule: [0.36, 0.022, -0.88, 1.06], plate: [0.4, 0.4, 0.1, -0.16] },
 ]
 
 export default function Scene({ progress, active }: { progress: number; active: number }) {
   const camera = useThree((s) => s.camera)
   const invalidate = useThree((s) => s.invalidate)
+  const fogRef = useRef<THREE.FogExp2 | null>(null)
+  const ambRef = useRef<THREE.AmbientLight | null>(null)
+  const roomRef = useRef<{
+    floor?: THREE.MeshStandardMaterial
+    ceiling?: THREE.MeshStandardMaterial
+    wall?: THREE.MeshStandardMaterial
+  }>({})
+  const roomColours = useMemo(
+    () => ({
+      floor: [new THREE.Color(ROOM.floor[0]), new THREE.Color(ROOM.floor[1])] as const,
+      ceiling: [new THREE.Color(ROOM.ceiling[0]), new THREE.Color(ROOM.ceiling[1])] as const,
+      wall: [new THREE.Color(ROOM.wall[0]), new THREE.Color(ROOM.wall[1])] as const,
+    }),
+    [],
+  )
 
   const paper = usePaperTexture()
   const plane = useMemo(() => new THREE.PlaneGeometry(PW, PH), [])
@@ -60,23 +95,84 @@ export default function Scene({ progress, active }: { progress: number; active: 
     return Math.abs(along0 - a0) <= 1.2 ? along0 : a0
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+  /* Portrait only: a pool of light on the floor under each sheet, so the room
+     stays dark and falls off to black instead of reading as a lit grey slab.
+     Additive, one instanced draw, invisible in landscape where the room already
+     has its own falloff. */
+  const pools = useMemo(() => {
+    const size = 128
+    const canvas = document.createElement('canvas')
+    canvas.width = size
+    canvas.height = size
+    const ctx = canvas.getContext('2d')
+    if (ctx) {
+      const glow = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
+      glow.addColorStop(0, 'rgba(255, 246, 230, 0.5)')
+      glow.addColorStop(0.5, 'rgba(255, 246, 230, 0.16)')
+      glow.addColorStop(1, 'rgba(255, 246, 230, 0)')
+      ctx.fillStyle = glow
+      ctx.fillRect(0, 0, size, size)
+    }
+    const map = new THREE.CanvasTexture(canvas)
+    map.colorSpace = THREE.SRGBColorSpace
+    const geometry = new THREE.PlaneGeometry(8, 8)
+    const material = new THREE.MeshBasicMaterial({
+      map,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false,
+    })
+    const mesh = new THREE.InstancedMesh(geometry, material, SHEETS)
+    const matrix = new THREE.Matrix4()
+    const flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0))
+    const scale = new THREE.Vector3(1, 1, 1)
+    for (let i = 0; i < SHEETS; i++) {
+      const c = sheetCentre(i)
+      matrix.compose(new THREE.Vector3(c.x, FLOOR_Y + 0.006, c.z - 0.6), flat, scale)
+      mesh.setMatrixAt(i, matrix)
+    }
+    mesh.instanceMatrix.needsUpdate = true
+    mesh.frustumCulled = false
+    return { mesh, geometry, material, map }
+  }, [])
+
+  useEffect(
+    () => () => {
+      pools.geometry.dispose()
+      pools.material.dispose()
+      pools.map.dispose()
+      pools.mesh.dispose()
+    },
+    [pools],
+  )
+
   const at = useRef(startAt)
   const mats = useRef<(THREE.MeshBasicMaterial | null)[]>([])
   const groups = useRef<(THREE.Group | null)[]>([])
   const tmpEye = useMemo(() => new THREE.Vector3(), [])
   const tmpLook = useMemo(() => new THREE.Vector3(), [])
 
-  /* How far back to stand. Portrait keeps a sheet nearly filling the width so the
-     page stays readable on a phone; landscape steps back so the hall, the wires
-     and the next sheet are in frame, and slides off axis so the room reads as a
-     room instead of a card on black. */
+  /* How far back to stand.
+     Landscape is fixed: it steps back and slides off axis so the hall, the wires
+     and the next sheet are all in frame.
+     Portrait opens the lens to 62 degrees and fits the sheet to 40% of the canvas
+     height and no more than 72% of its width. The wider lens is what brings the
+     neighbouring sheet, the ribs and the floor into the same frame; the look
+     point drops below the sheet so the paper sits high and its bottom edge stays
+     clear of the copy band. */
   const eyeFor = (centre: THREE.Vector3, aspect: number, out: THREE.Vector3) => {
-    const tanV = Math.tan((FOV * Math.PI) / 360)
-    const wide = Math.min(1, Math.max(0, (aspect - 0.9) / 0.7))
-    const byHeight = ((PH / 2) * 1.16) / tanV
-    const byWidth = ((PW / 2) * 1.14) / (tanV * Math.max(0.2, aspect))
-    const back = Math.max(byHeight, byWidth) * (1 + wide * 0.5)
-    return out.set(centre.x - back * 0.3 * wide, centre.y + 0.08 * wide, centre.z + back)
+    const tanV = tanOf(aspect)
+    const wide = wideOf(aspect)
+    const portraitBack = Math.max(
+      PH / (2 * 0.34 * tanV),
+      PW / (2 * 0.66 * tanV * Math.max(0.2, aspect)),
+    )
+    const landscapeBack =
+      Math.max(((PH / 2) * 1.16) / tanV, ((PW / 2) * 1.14) / (tanV * Math.max(0.2, aspect))) * 1.5
+    const back = portraitBack + (landscapeBack - portraitBack) * wide
+    return out.set(centre.x - back * (0.3 * wide + 0.38 * (1 - wide)), centre.y + 0.08 * wide, centre.z + back)
   }
 
   /* First frame: stand in front of sheet one, also for reduced motion where the
@@ -84,9 +180,21 @@ export default function Scene({ progress, active }: { progress: number; active: 
   useEffect(() => {
     const centre = sheetCentre(0)
     const aspect0 = camera.type === 'PerspectiveCamera' ? (camera as THREE.PerspectiveCamera).aspect : 1.6
+    if (camera.type === 'PerspectiveCamera') {
+      const cam = camera as THREE.PerspectiveCamera
+      cam.fov = fovOf(aspect0)
+      cam.updateProjectionMatrix()
+    }
     eyeFor(centre, aspect0, tmpEye)
+    const wide0 = wideOf(aspect0)
+    const tanV = tanOf(aspect0)
+    const back0 = tmpEye.z - centre.z
     camera.position.copy(tmpEye)
-    camera.lookAt(centre)
+    camera.lookAt(
+      centre.x + 0.1 * (1 - wide0),
+      centre.y - LIFT * 2 * back0 * tanV * (1 - wide0),
+      centre.z - SPACING * 0.2 * (1 - wide0),
+    )
     invalidate()
   }, [camera, invalidate, tmpEye])
 
@@ -111,19 +219,41 @@ export default function Scene({ progress, active }: { progress: number; active: 
     const from = sheetCentre(i)
     const to = sheetCentre(Math.min(last, i + 1))
 
-    const wide = Math.min(1, Math.max(0, (aspect - 0.9) / 0.7))
+    const wide = wideOf(aspect)
+    const tanV = tanOf(aspect)
+    if (camera.type === 'PerspectiveCamera') {
+      const cam = camera as THREE.PerspectiveCamera
+      const want = fovOf(aspect)
+      if (Math.abs(cam.fov - want) > 0.01) {
+        cam.fov = want
+        cam.updateProjectionMatrix()
+      }
+    }
     eyeFor(from, aspect, tmpEye)
     eyeFor(to, aspect, tmpLook)
     const eye = tmpEye.lerp(tmpLook, ease)
 
-    /* In landscape the eye looks past the sheet it is on, down the hall, so the
-       neighbouring sheet and the floor stay in the frame. */
-    const lead = 0.24 * wide
+    /* Landscape looks past the sheet it is on, down the hall, so the neighbour
+       and the floor stay in frame. Portrait looks below the sheet, which lifts
+       the paper clear of the copy band. */
+    const back = eye.z - (from.z + (to.z - from.z) * ease)
+    const lift = LIFT * 2 * back * tanV * (1 - wide)
     const look = tmpLook.set(
-      from.x + (to.x - from.x) * ease - 0.35 * wide,
-      from.y + (to.y - from.y) * ease - 0.04 * wide,
-      from.z + (to.z - from.z) * ease - SPACING * lead,
+      from.x + (to.x - from.x) * ease - 0.35 * wide + 0.1 * (1 - wide),
+      from.y + (to.y - from.y) * ease - lift - 0.04 * wide,
+      from.z + (to.z - from.z) * ease - SPACING * (0.24 * wide + 0.2 * (1 - wide)),
     )
+
+    if (fogRef.current) fogRef.current.density = 0.01 + (0.048 - 0.01) * wide
+    const phone = 1 - wide
+    if (ambRef.current) ambRef.current.intensity = 0.5 + 0.22 * phone
+    pools.material.opacity = 0.9 * phone
+    const floorMat = roomRef.current.floor
+    if (floorMat) floorMat.color.lerpColors(roomColours.floor[0], roomColours.floor[1], phone)
+    const ceilMat = roomRef.current.ceiling
+    if (ceilMat) ceilMat.color.lerpColors(roomColours.ceiling[0], roomColours.ceiling[1], phone)
+    const wallMat = roomRef.current.wall
+    if (wallMat) wallMat.color.lerpColors(roomColours.wall[0], roomColours.wall[1], phone)
 
     const clock = state.clock.elapsedTime
     eye.x += Math.sin(clock * 0.33) * 0.05
@@ -146,16 +276,49 @@ export default function Scene({ progress, active }: { progress: number; active: 
   return (
     <>
       <color attach="background" args={['#08080a']} />
-      <fogExp2 attach="fog" args={['#08080a', 0.048]} />
+      <fogExp2 attach="fog" args={['#08080a', 0.048]} ref={fogRef} />
 
-      <ambientLight intensity={0.5} color="#cfc7ba" />
+      <ambientLight intensity={0.5} color="#cfc7ba" ref={ambRef} />
       <directionalLight position={[4, 7, 6]} intensity={1.3} color="#fff2e2" />
       <directionalLight position={[-6, 3, -2]} intensity={0.45} color="#9fb0c8" />
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, FLOOR_Y, -8]}>
         <planeGeometry args={[90, 90]} />
-        <meshStandardMaterial color="#131316" roughness={0.95} metalness={0} />
+        <meshStandardMaterial
+          color={ROOM.floor[0]}
+          roughness={0.95}
+          metalness={0}
+          ref={(node) => {
+            if (node) roomRef.current.floor = node
+          }}
+        />
       </mesh>
+
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, CEIL_Y, -12]}>
+        <planeGeometry args={[90, 90]} />
+        <meshStandardMaterial
+          color={ROOM.ceiling[0]}
+          roughness={0.98}
+          metalness={0}
+          ref={(node) => {
+            if (node) roomRef.current.ceiling = node
+          }}
+        />
+      </mesh>
+
+      <mesh position={[0, 0.6, BACK_Z]}>
+        <planeGeometry args={[90, 26]} />
+        <meshStandardMaterial
+          color={ROOM.wall[0]}
+          roughness={0.96}
+          metalness={0}
+          ref={(node) => {
+            if (node) roomRef.current.wall = node
+          }}
+        />
+      </mesh>
+
+      <primitive object={pools.mesh} />
 
       <Slats />
       <Wires />
@@ -193,7 +356,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
             {mark.plate && (
               <mesh position={[mark.plate[2], mark.plate[3], 0.004]}>
                 <planeGeometry args={[mark.plate[0], mark.plate[1]]} />
-                <meshBasicMaterial color={INK} toneMapped={false} />
+                <meshBasicMaterial color={PLATE} toneMapped={false} />
               </mesh>
             )}
           </group>

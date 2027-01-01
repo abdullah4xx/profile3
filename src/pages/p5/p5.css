@@ -43,7 +43,9 @@
   gap: var(--sp-5);
   height: 100svh;
   padding-block: var(--sp-5);
-  padding-block-end: calc(var(--sp-5) + env(safe-area-inset-bottom));
+  /* The shell's page switcher is a fixed pill 16px off the bottom; the hint
+     sits above it instead of under it. */
+  padding-block-end: calc(76px + env(safe-area-inset-bottom));
   padding-inline: var(--gutter);
 }
 

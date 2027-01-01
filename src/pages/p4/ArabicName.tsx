@@ -1,8 +1,11 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
-import { Text3D } from '@react-three/drei'
+import { useEffect, useLayoutEffect, useMemo } from 'react'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { FontLoader } from 'three/examples/jsm/loaders/FontLoader.js'
+import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js'
 import { arabicMetrics, arabicWords } from './arabic'
-import { useLean } from './lean'
+import { leanMaterial, mergeParts, type Part } from './leanBlock'
+import type { Ndc } from './Name'
 
 /**
  * The name in Arabic, as three extruded words.
@@ -69,41 +72,46 @@ export function arabicBlockSize() {
   }
 }
 
-export default function ArabicName() {
-  const pivots = useRef<(THREE.Group | null)[]>([])
+export default function ArabicName({ ndc }: { ndc: Ndc }) {
+  const lean = useMemo(() => leanMaterial(), [])
 
-  const material = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: '#f2eee7', roughness: 0.44, metalness: 0.04 }),
-    [],
-  )
-  useLayoutEffect(() => () => material.dispose(), [material])
+  const geometry = useMemo(() => {
+    const loader = new FontLoader()
+    const parts: Part[] = PLACED.map((word, i) => {
+      const face = loader.parse(word.typeface as unknown as Parameters<FontLoader['parse']>[0])
+      const g = new TextGeometry('W', {
+        font: face,
+        size: SIZE,
+        depth: 0.17,
+        curveSegments: 8,
+        bevelEnabled: true,
+        bevelThickness: 0.014,
+        bevelSize: 0.009,
+        bevelOffset: 0,
+        bevelSegments: 2,
+      })
+      g.translate(-word.width / 2 + word.x, word.baselineY - MID, word.depth)
+      return {
+        geometry: g,
+        pivot: new THREE.Vector3(word.x, word.pivotY - MID, word.depth),
+        phase: i * 0.9,
+        strength: 0.42,
+      }
+    })
+    return mergeParts(parts)
+  }, [])
 
-  // a word is a heavy thing: the lean is a nudge, not a swing
-  useLean(pivots, 1.8, 0.42)
+  useLayoutEffect(() => () => geometry.dispose(), [geometry])
+  useEffect(() => () => lean.material.dispose(), [lean])
 
-  return (
-    <group position={[0, -MID, 0]}>
-      {PLACED.map((word, i) => (
-        <group key={word.key} position={[word.x, word.pivotY, word.depth]}>
-          <group ref={(el) => { pivots.current[i] = el }}>
-            <Text3D
-              font={word.typeface as unknown as Parameters<typeof Text3D>[0]['font']}
-              size={SIZE}
-              height={0.17}
-              curveSegments={8}
-              bevelEnabled
-              bevelThickness={0.014}
-              bevelSize={0.009}
-              bevelOffset={0}
-              bevelSegments={2}
-              material={material}
-              position={[-word.width / 2, word.baselineY - word.pivotY, 0]}
-            >
-              W
-            </Text3D>
-          </group>
-        </group>
-      ))}
-    </group>
-  )
+  useFrame((state) => {
+    lean.pointer.value.lerp(scratch.set(state.pointer.x, state.pointer.y), 0.14)
+    lean.time.value = state.clock.elapsedTime
+    lean.scale.value.set(ndc.x, ndc.y)
+    lean.offset.value.set(0, ndc.y0)
+  })
+
+  return <mesh geometry={geometry} material={lean.material} />
 }
+
+const scratch = new THREE.Vector2()

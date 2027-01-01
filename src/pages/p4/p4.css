@@ -154,6 +154,10 @@
   transform: translate(3px, -3px);
 }
 
+[dir='rtl'] .p4__row:hover .p4__rowg {
+  transform: translate(-3px, -3px);
+}
+
 @media (max-width: 560px) {
   .p4__run {
     height: 240vh;

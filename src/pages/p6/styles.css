@@ -70,6 +70,7 @@
 }
 
 .p6__hint {
+  min-block-size: 16px;
   max-inline-size: 40ch;
   opacity: 0.85;
   transition: opacity var(--dur-3) var(--ease);
@@ -182,6 +183,12 @@
 .p6__open-arrow {
   font-size: 13px;
   line-height: 1;
+}
+
+/* In Arabic the way out points left, so the arrow mirrors with the text. */
+html[dir='rtl'] .p6__open-arrow {
+  display: inline-block;
+  transform: scaleX(-1);
 }
 
 /* ---------- rail: where the camera is ----------------------------------- */
