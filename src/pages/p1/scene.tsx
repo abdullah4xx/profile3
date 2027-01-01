@@ -68,6 +68,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
   const cables = useRef<InstancedMesh>(null)
   const ribs = useRef<InstancedMesh>(null)
   const strips = useRef<InstancedMesh>(null)
+  const bands = useRef<InstancedMesh>(null)
   const lamp = useRef<PointLight>(null)
   const slabLight = useRef<PointLight>(null)
 
@@ -125,6 +126,20 @@ export default function Scene({ progress, active }: { progress: number; active: 
       strips.current.instanceMatrix.needsUpdate = true
     }
 
+    if (bands.current) {
+      let n = 0
+      for (const side of [-1, 1]) {
+        for (const y of [-0.92, 1.14]) {
+          dummy.position.set(side * (HALF_W - 0.035), y, START_Z - TRAVEL / 2)
+          dummy.rotation.set(0, 0, 0)
+          dummy.scale.set(1, 1, TRAVEL)
+          dummy.updateMatrix()
+          bands.current.setMatrixAt(n++, dummy.matrix)
+        }
+      }
+      bands.current.instanceMatrix.needsUpdate = true
+    }
+
     SLABS.forEach((slab, i) => {
       const wallX = slab.side * HALF_W
 
@@ -139,7 +154,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
       if (halos.current) {
         dummy.position.set(wallX + slab.side * 0.004, slab.y, slab.z)
         dummy.rotation.set(0, -slab.side * 0.15, 0)
-        dummy.scale.set(1, slab.h + 0.2, slab.w + 0.2)
+        dummy.scale.set(1, slab.h + 0.26, slab.w + 0.26)
         dummy.updateMatrix()
         halos.current.setMatrixAt(i, dummy.matrix)
         halos.current.setColorAt(i, tint.copy(slab.tint).multiplyScalar(0.2))
@@ -158,7 +173,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
       placePanel(panels.current, dummy, i, 0)
     })
 
-    for (const mesh of [panels, halos, niches, cables, ribs, strips]) {
+    for (const mesh of [panels, halos, niches, cables, ribs, strips, bands]) {
       if (mesh.current) mesh.current.instanceMatrix.needsUpdate = true
     }
     if (halos.current?.instanceColor) halos.current.instanceColor.needsUpdate = true
@@ -190,7 +205,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
     camera.lookAt(look)
     camera.rotateZ(-now.px * 0.022 + driftRoll)
 
-    if (lamp.current) lamp.current.position.set(x * 0.5, y + 0.32, z - 0.8)
+    if (lamp.current) lamp.current.position.set(x * 0.5, y - 0.42, z - 0.8)
 
     // Each slab's edge takes the light as the page reaches it.
     const focus = MathUtils.clamp(Math.round(active), 0, COUNT - 1)
@@ -200,7 +215,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
       now.heat[i] = heat
       placePanel(panels.current, dummy, i, heat)
       if (halos.current) {
-        halos.current.setColorAt(i, tint.copy(SLABS[i].tint).multiplyScalar(0.3 + 0.7 * heat))
+        halos.current.setColorAt(i, tint.copy(SLABS[i].tint).multiplyScalar(0.34 + 0.66 * heat))
       }
     }
     if (panels.current) panels.current.instanceMatrix.needsUpdate = true
@@ -247,7 +262,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
       <pointLight
         ref={lamp}
         color="#c9d4e8"
-        intensity={150}
+        intensity={120}
         distance={24}
         decay={2}
         position={[0, EYE_Y + 0.32, START_Z - 0.8]}
@@ -286,6 +301,12 @@ export default function Scene({ progress, active }: { progress: number; active: 
         <meshBasicMaterial color="#3a3c46" toneMapped={false} />
       </instancedMesh>
 
+      {/* Two courses along each wall: something for the light to catch. */}
+      <instancedMesh ref={bands} args={[undefined, undefined, 4]} frustumCulled={false}>
+        <boxGeometry args={[0.06, 0.1, 1]} />
+        <meshStandardMaterial color="#23242c" roughness={0.7} metalness={0.15} />
+      </instancedMesh>
+
       {/* Niches cut into the wall, the slab's edge light, the slab, its cable. */}
       <instancedMesh ref={niches} args={[undefined, undefined, COUNT]} frustumCulled={false}>
         <boxGeometry args={[0.32, 1, 1]} />
@@ -293,12 +314,12 @@ export default function Scene({ progress, active }: { progress: number; active: 
       </instancedMesh>
 
       <instancedMesh ref={halos} args={[undefined, undefined, COUNT]} frustumCulled={false}>
-        <boxGeometry args={[0.03, 1, 1]} />
+        <boxGeometry args={[0.06, 1, 1]} />
         <meshBasicMaterial color="#ffffff" toneMapped={false} />
       </instancedMesh>
 
       <instancedMesh ref={panels} args={[undefined, undefined, COUNT]} frustumCulled={false}>
-        <boxGeometry args={[0.16, 1, 1]} />
+        <boxGeometry args={[0.24, 1, 1]} />
         <meshStandardMaterial color="#1c1d24" roughness={0.72} metalness={0.16} />
       </instancedMesh>
 
