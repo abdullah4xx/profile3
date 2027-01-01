@@ -34,11 +34,6 @@ const Scene: ComponentType<SceneProps> | null =
 
 const pad = (value: number) => String(value).padStart(2, '0')
 
-/**
- * The canvas is the most expensive thing on this page. Phones get a lower cap
- * than the shared Stage default; the corridor is soft-edged, so it costs little.
- */
-const DPR = typeof window !== 'undefined' && window.innerWidth < 720 ? 1.25 : 1.5
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false)
@@ -172,7 +167,7 @@ export default function P1() {
 
   return (
     <div className="p1">
-      <Stage className="p1__stage" maxDpr={DPR}>
+      <Stage className="p1__stage">
         {Scene ? <Scene progress={progress} active={active} /> : null}
       </Stage>
 
