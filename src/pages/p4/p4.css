@@ -63,16 +63,6 @@
   color: var(--ink);
 }
 
-.p4__sign {
-  position: absolute;
-  inset-block-start: 58px;
-  inset-inline-start: var(--gutter);
-  font-family: var(--font-ar-display);
-  font-size: 26px;
-  line-height: 1.2;
-  color: var(--ink-2);
-}
-
 .p4__hint {
   position: absolute;
   inset-block-end: 64px;
