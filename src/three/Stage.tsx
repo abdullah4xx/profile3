@@ -19,8 +19,19 @@ export default function Stage({
   maxDpr?: number
 }) {
   const host = useRef<HTMLDivElement | null>(null)
+  /* Fill is the whole cost on these scenes, so a phone renders at 1.5 and a
+     desktop-class width may use 2. A 412x915 canvas is 816k pixels at 1.5 and
+     1.45M at 2; the difference is measured, not guessed. */
+  const [wide, setWide] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
   const [visible, setVisible] = useState(true)
   const [still, setStill] = useState(false)
+
+  useEffect(() => {
+    const wideQuery = window.matchMedia('(min-width: 1024px)')
+    const onWide = () => setWide(wideQuery.matches)
+    wideQuery.addEventListener('change', onWide)
+    return () => wideQuery.removeEventListener('change', onWide)
+  }, [])
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -46,7 +57,7 @@ export default function Stage({
   return (
     <div className={className} ref={host}>
       <Canvas
-        dpr={[1, maxDpr]}
+        dpr={[1, wide ? Math.min(maxDpr, 2) : Math.min(maxDpr, 1.5)]}
         shadows={shadows}
         frameloop={still ? 'demand' : visible ? 'always' : 'never'}
         gl={{ antialias: false, powerPreference: 'high-performance' }}

@@ -85,7 +85,7 @@ function draw(card: WorkCard, locale: Locale): THREE.CanvasTexture {
   ctx.textAlign = rtl ? 'left' : 'right'
   ctx.font = '400 15px "Inter Tight", sans-serif'
   ctx.fillStyle = '#f2eee7'
-  ctx.fillText('\u2197', rtl ? left : right, H - 26)
+  ctx.fillText(rtl ? '\u2196' : '\u2197', rtl ? left : right, H - 26)
 
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
@@ -129,6 +129,8 @@ export type CardLayout = {
   width: number
   y: number
   spacing: number
+  /** how far the row travels between panels: a strip on wide screens, a dissolve on phones */
+  spread: number
 }
 
 export default function Cards({
@@ -156,7 +158,7 @@ export default function Cards({
     if (!textures) return []
     return textures.map(
       (map) =>
-        new THREE.MeshBasicMaterial({ map, toneMapped: false, transparent: false }),
+        new THREE.MeshBasicMaterial({ map, toneMapped: false, transparent: true }),
     )
   }, [textures])
 
@@ -177,6 +179,8 @@ export default function Cards({
     const step = Math.min(1, Math.max(0, (raw - slot - 0.28) / 0.44))
     const travel = slot + step * step * (3 - 2 * step)
     const { camera, pointer } = state
+    // the row reads in the page's own direction: in Arabic the next panel is to the left
+    const dir = locale === 'ar' ? -1 : 1
 
     row.current.position.z = -0.9 - travel * 0.06
 
@@ -184,19 +188,24 @@ export default function Cards({
       const mesh = meshes.current[i]
       if (!mesh) continue
       const d = i - travel
-      const focus = Math.max(0, 1 - Math.abs(d))
-      mesh.position.x = d * layout.spacing
+      const away = Math.abs(d)
+      const focus = Math.max(0, 1 - away)
+      mesh.visible = away < 1.45
+      mesh.position.x = dir * d * layout.spacing * layout.spread
       mesh.position.y = layout.y + Math.sin(t * 0.55 + i * 1.3) * 0.035
-      mesh.position.z = focus * 0.55 - Math.abs(d) * 0.55 + Math.sin(t * 0.42 + i * 2.1) * 0.03
+      mesh.position.z = focus * 0.55 - away * 0.55 + Math.sin(t * 0.42 + i * 2.1) * 0.03
       mesh.scale.setScalar(layout.width * (0.9 + 0.1 * focus))
 
-      euler.set(pointer.y * 0.03, pointer.x * 0.045 + (i % 2 ? 0.07 : -0.07), 0)
+      euler.set(pointer.y * 0.03, pointer.x * 0.045 + (i % 2 ? 0.07 : -0.07) * dir, 0)
       tilt.setFromEuler(euler)
       mesh.quaternion.copy(camera.quaternion).multiply(tilt)
 
       const material = mesh.material as THREE.MeshBasicMaterial
       const shade = 0.26 + 0.74 * focus
       material.color.setScalar(THREE.MathUtils.damp(material.color.r, shade, 6, delta))
+      // a panel on its way out is gone before it can be seen cut by the edge
+      const see = THREE.MathUtils.clamp(1 - away * 1.15, 0, 1)
+      material.opacity = layout.spread < 1 ? see : 1
     }
   })
 

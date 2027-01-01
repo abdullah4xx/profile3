@@ -251,7 +251,6 @@ export default function P6() {
               {copy.room} · {n('06')}
             </span>
           </div>
-          <p className="p6__hint mono">{copy.hint}</p>
         </header>
 
         <div className="p6__band">
@@ -264,6 +263,10 @@ export default function P6() {
             {item.stack ? <p className="p6__stack mono">{item.stack}</p> : null}
             <p className="p6__desc">{isRtl ? item.descAr : item.desc}</p>
           </article>
+
+          {/* Inside the band, never near the sheet: it has to hold at any
+              portrait width, whatever the scene does with the framing. */}
+          <p className="p6__hint mono">{copy.hint}</p>
 
           <div className="p6__foot">
             <a className="p6__open" href={href} target="_blank" rel="noreferrer">
