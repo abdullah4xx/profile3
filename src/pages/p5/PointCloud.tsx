@@ -83,7 +83,7 @@ void main() {
   gl_Position = projectionMatrix * mv;
   gl_PointSize = uProject * uSize * aSize * (1.0 - 0.18 * c) / max(0.05, -mv.z);
 
-  vAlpha = mix(0.62, 1.0, f) * (1.0 - smoothstep(0.05, 0.85, c));
+  vAlpha = mix(0.34, 1.0, f) * (1.0 - smoothstep(0.05, 0.85, c));
   vSeed = aSeed;
 }
 `
@@ -99,7 +99,7 @@ void main() {
   vec2 q = gl_PointCoord - 0.5;
   float r = length(q);
   if (r > 0.5) discard;
-  float edge = smoothstep(0.5, 0.2, r);
+  float edge = smoothstep(0.5, 0.12, r);
   vec3 col = mix(uInk, uAccent, step(0.972, vSeed));
   gl_FragColor = vec4(col, vAlpha * edge);
   #include <colorspace_fragment>
@@ -125,11 +125,13 @@ export type PointCloudProps = {
   /** 0 at the top of the page, 1 at the end of the scroll track. */
   progress: { current: number }
   reduced: boolean
+  /** Share of the viewport the name may take: width, height. */
+  fill?: { w: number; h: number }
   /** Told how many points the text actually produced, for the label. */
   onCount?: (count: number) => void
 }
 
-export default function PointCloud({ lines, family, direction, budget, progress, reduced, onCount }: PointCloudProps) {
+export default function PointCloud({ lines, family, direction, budget, progress, reduced, onCount, fill = { w: 0.84, h: 0.32 } }: PointCloudProps) {
   const [cloud, setCloud] = useState<Cloud | null>(null)
   const points = useRef<THREE.Points | null>(null)
   const form = useRef(0)
@@ -197,7 +199,7 @@ export default function PointCloud({ lines, family, direction, budget, progress,
         uStrength: { value: 0 },
         uRadius: { value: 0.5 },
         uProject: { value: 1000 },
-        uSize: { value: 0.0072 },
+        uSize: { value: 0.0084 },
         uPointer: { value: new THREE.Vector3(0, 0, 0) },
         uInk: { value: ink },
         uAccent: { value: accent },
@@ -278,7 +280,7 @@ export default function PointCloud({ lines, family, direction, budget, progress,
     // wide screen, and never a hand-tuned constant.
     const vh = 2 * Math.tan((camera as THREE.PerspectiveCamera).fov * Math.PI / 360) * camera.position.z
     const vw = vh * (camera as THREE.PerspectiveCamera).aspect
-    const fit = Math.min((vh * 0.32) / 1, (vw * 0.86) / (cloud?.aspect ?? 1))
+    const fit = Math.min((vh * fill.h) / 1, (vw * fill.w) / (cloud?.aspect ?? 1))
     if (points.current) points.current.scale.setScalar(fit)
 
     u.uProject.value = (size.height * gl.getPixelRatio()) / (2 * Math.tan((camera as THREE.PerspectiveCamera).fov * Math.PI / 360))

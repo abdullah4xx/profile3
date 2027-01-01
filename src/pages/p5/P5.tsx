@@ -79,17 +79,20 @@ export default function P5() {
   // Wide screens keep the two-line signature; a phone stacks it, so the name
   // fills the width instead of shrinking to a stripe.
   const lines = useMemo<Line[]>(() => {
+    // Aref Ruqaa is thinner than Instrument Serif at the same size, so Arabic
+    // takes the bold cut to hold as much ink as the Latin name.
+    const weight = locale === 'ar' ? 700 : 400
     if (wide) {
       return [
-        { text: first, size: 200 },
-        { text: last, size: 78 },
+        { text: first, size: 200, weight },
+        { text: last, size: 78, weight },
       ]
     }
     return [
-      { text: first, size: 200 },
-      ...last.split(' ').map((word) => ({ text: word, size: 132 })),
+      { text: first, size: 200, weight },
+      ...last.split(' ').map((word) => ({ text: word, size: 132, weight })),
     ]
-  }, [first, last, wide])
+  }, [first, last, wide, locale])
 
   const family =
     locale === 'ar' ? '"Aref Ruqaa", "Noto Naskh Arabic", serif' : '"Instrument Serif", serif'
@@ -106,7 +109,8 @@ export default function P5() {
             lines={lines}
             family={family}
             direction={locale === 'ar' ? 'rtl' : 'ltr'}
-            budget={BUDGET}
+            budget={locale === 'ar' ? 64000 : BUDGET}
+            fill={locale === 'ar' ? { w: 0.9, h: 0.4 } : { w: 0.84, h: 0.3 }}
             progress={progress}
             reduced={reduced}
             onCount={setCount}

@@ -100,6 +100,10 @@ export async function sampleText(
   const step = Math.max(1, Math.round(Math.sqrt(lit / budget)))
   const rand = random(options.seed ?? 20270101)
   const found: number[] = []
+  let minX = Infinity
+  let maxX = -Infinity
+  let minY = Infinity
+  let maxY = -Infinity
 
   for (let py = 0; py < canvas.height; py += step) {
     for (let px = 0; px < canvas.width; px += step) {
@@ -113,19 +117,31 @@ export async function sampleText(
       if (!inked) continue
       const jx = (rand() - 0.5) * step * 0.9
       const jy = (rand() - 0.5) * step * 0.9
-      const x = (px + step / 2 + jx - canvas.width / 2) / canvas.height
-      const yy = (canvas.height / 2 - (py + step / 2 + jy)) / canvas.height
-      found.push(x, yy)
+      const x = px + step / 2 + jx
+      const y = py + step / 2 + jy
+      found.push(x, y)
+      if (x < minX) minX = x
+      if (x > maxX) maxX = x
+      if (y < minY) minY = y
+      if (y > maxY) maxY = y
     }
   }
 
+  if (found.length === 0) return null
+
+  // Normalise on the ink's own box: measureText and the drawn glyphs disagree by
+  // a few percent (side bearings, and much more in Aref Ruqaa), and that error is
+  // what pushed the block off centre and clipped it on a narrow phone.
+  const cx = (minX + maxX) / 2
+  const cy = (minY + maxY) / 2
+  const span = Math.max(1, maxY - minY)
   const count = found.length / 2
   const positions = new Float32Array(count * 3)
   for (let i = 0; i < count; i++) {
-    positions[i * 3] = found[i * 2]
-    positions[i * 3 + 1] = found[i * 2 + 1]
+    positions[i * 3] = (found[i * 2] - cx) / span
+    positions[i * 3 + 1] = (cy - found[i * 2 + 1]) / span
     positions[i * 3 + 2] = (rand() - 0.5) * 0.02
   }
 
-  return { positions, count, aspect: canvas.width / canvas.height }
+  return { positions, count, aspect: (maxX - minX) / span }
 }
