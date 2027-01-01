@@ -45,7 +45,7 @@ function fontOf(line: Line, family: string) {
 export async function sampleText(
   lines: Line[],
   family: string,
-  options: { budget?: number; direction?: 'ltr' | 'rtl'; seed?: number } = {},
+  options: { budget?: number; direction?: 'ltr' | 'rtl'; seed?: number; maxArea?: number } = {},
 ): Promise<Cloud | null> {
   if (typeof document === 'undefined' || lines.length === 0) return null
   const budget = options.budget ?? 42000
@@ -58,6 +58,12 @@ export async function sampleText(
   } catch {
     /* a font that will not load falls back; the sample is still valid */
   }
+
+  // Sample at a higher resolution than the text is measured at. One point per
+  // pixel is the ceiling of a grid walk, so a calligraphic face drawn at its
+  // layout size runs out of pixels along its hairlines long before it runs out
+  // of budget. Capped so a phone never allocates a huge bitmap.
+  const maxArea = options.maxArea ?? 6_000_000
 
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
@@ -73,8 +79,11 @@ export async function sampleText(
   const pad = Math.max(...lines.map((l) => l.size)) * 0.14
   const height = lines.reduce((sum, l) => sum + l.size * 1.02, 0) + gap * (lines.length - 1)
 
-  canvas.width = Math.ceil(widest + pad * 2)
-  canvas.height = Math.ceil(height + pad * 2)
+  const baseWidth = widest + pad * 2
+  const baseHeight = height + pad * 2
+  const detail = Math.max(1, Math.min(4, Math.sqrt(maxArea / (baseWidth * baseHeight))))
+  canvas.width = Math.ceil(baseWidth * detail)
+  canvas.height = Math.ceil(baseHeight * detail)
 
   ctx.clearRect(0, 0, canvas.width, canvas.height)
   ctx.fillStyle = '#ffffff'
@@ -82,12 +91,12 @@ export async function sampleText(
   ctx.textBaseline = 'middle'
   ctx.direction = options.direction ?? 'ltr'
 
-  let y = pad
-  lines.forEach((line, i) => {
-    ctx.font = fontOf(line, family)
-    ctx.fillText(line.text, canvas.width / 2, y + (line.size * 1.02) / 2)
-    y += line.size * 1.02 + gap
-    void i
+  let y = pad * detail
+  lines.forEach((line) => {
+    const size = line.size * detail
+    ctx.font = fontOf({ ...line, size }, family)
+    ctx.fillText(line.text, canvas.width / 2, y + (size * 1.02) / 2)
+    y += size * 1.02 + gap * detail
   })
 
   const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data

@@ -31,8 +31,10 @@ function Land() {
 /* -------------------------------------------------------------------- sky */
 
 function Sky() {
+  const dome = useRef<THREE.Mesh>(null)
+  const { camera } = useThree()
   const geometry = useMemo(() => {
-    const g = new THREE.SphereGeometry(900, 48, 28)
+    const g = new THREE.SphereGeometry(700, 48, 28)
     const pos = g.attributes.position as THREE.BufferAttribute
     const colors = new Float32Array(pos.count * 3)
     const zenith = new THREE.Color('#06060a')
@@ -54,8 +56,18 @@ function Sky() {
     return g
   }, [])
   useEffect(() => () => geometry.dispose(), [geometry])
+
+  // Ride with the camera: the dome stays concentric, so every direction of sky is
+  // the same distance away and no part of it can fall outside the far plane.
+  useLayoutEffect(() => {
+    if (dome.current) dome.current.position.copy(camera.position)
+  }, [camera])
+  useFrame(() => {
+    if (dome.current) dome.current.position.copy(camera.position)
+  })
+
   return (
-    <mesh geometry={geometry} frustumCulled={false} renderOrder={-1}>
+    <mesh ref={dome} geometry={geometry} frustumCulled={false} renderOrder={-1}>
       <meshBasicMaterial
         vertexColors
         side={THREE.BackSide}
