@@ -146,16 +146,6 @@ export const milestones: Milestone[] = [
     href: 'https://github.com/abdullah4xx/cloudlink',
   },
   {
-    id: 'redget',
-    date: { en: '23 Oct', ar: '٢٣ أكتوبر' },
-    name: 'Redget',
-    note: {
-      en: 'A yt-dlp front end in PyQt6, with an Android app beside it.',
-      ar: 'واجهة PyQt6 فوق yt-dlp، ومعها تطبيق أندرويد.',
-    },
-    href: 'https://github.com/abdullah4xx/Redget',
-  },
-  {
     id: 'ember',
     date: { en: '18 Oct', ar: '١٨ أكتوبر' },
     name: 'ember',
@@ -164,6 +154,16 @@ export const milestones: Milestone[] = [
       ar: 'رفيق سطح مكتب للينكس بنافذة محادثة مع Gemini.',
     },
     href: 'https://github.com/abdullah4xx/ember',
+  },
+  {
+    id: 'redget',
+    date: { en: '23 Oct', ar: '٢٣ أكتوبر' },
+    name: 'Redget',
+    note: {
+      en: 'A yt-dlp front end in PyQt6, with an Android app beside it.',
+      ar: 'واجهة PyQt6 فوق yt-dlp، ومعها تطبيق أندرويد.',
+    },
+    href: 'https://github.com/abdullah4xx/Redget',
   },
   {
     id: 'lumi',
@@ -214,6 +214,16 @@ export const milestones: Milestone[] = [
     },
   },
   {
+    id: 'live-app',
+    date: { en: '22 Dec', ar: '٢٢ ديسمبر' },
+    name: 'Live App',
+    note: {
+      en: 'A real Android phone in its frame on a page, started on demand, with taps reaching it.',
+      ar: 'هاتف أندرويد حقيقي داخل إطاره على صفحة، يعمل عند الطلب وتصل إليه اللمسات.',
+    },
+    href: 'https://github.com/abdullah4xx/live-app',
+  },
+  {
     id: 'futurity',
     date: { en: '23 Dec', ar: '٢٣ ديسمبر' },
     name: 'Futurity',
@@ -233,14 +243,5 @@ export const milestones: Milestone[] = [
     },
     href: 'https://github.com/abdullah4xx/Sawt',
   },
-  {
-    id: 'live-app',
-    date: { en: '31 Dec', ar: '٣١ ديسمبر' },
-    name: 'Live App',
-    note: {
-      en: 'A real Android phone in its frame on a page, started on demand, with taps reaching it.',
-      ar: 'هاتف أندرويد حقيقي داخل إطاره على صفحة، يعمل عند الطلب وتصل إليه اللمسات.',
-    },
-    href: 'https://github.com/abdullah4xx/live-app',
-  },
 ]
+
