@@ -1,8 +1,6 @@
-/** Slot 6. Concept and ownership in SLICES.md. Replace this file entirely. */
-export default function P6() {
-  return (
-    <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', fontFamily: 'var(--font-mono)', color: 'var(--ink)' }}>
-      <p>Page 6 — slot open</p>
-    </div>
-  )
-}
+/**
+ * The shell routes /6 to this module (src/App.tsx imports `pages/p6/P6`).
+ * The page itself lives in `index.tsx`; this file only re-exports it so the
+ * shell keeps working without an edit.
+ */
+export { default } from './index'
