@@ -65,7 +65,7 @@
   letter-spacing: -0.012em;
 }
 
-.plate__read {
+.plate__read.mono {
   direction: ltr;
   unicode-bidi: isolate;
   color: var(--ink-2);
