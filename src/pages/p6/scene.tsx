@@ -27,6 +27,8 @@ const PORTRAIT_FOV = 70
 const FLOOR_Y = -1.78
 const PAPER = '#efe9df'
 const INK = '#161511'
+/** The ink plate reads as a printed block, not a hole punched in the paper. */
+const PLATE = '#8a8275'
 const ACCENT = '#ff4a1c'
 
 const SHEETS = 5
@@ -39,9 +41,9 @@ const LIFT = 0.19
    and the far wall at the edge of black, so portrait lifts the room surfaces and
    the ambient a little: the landscape values are untouched. */
 const ROOM: { floor: [string, string]; ceiling: [string, string]; wall: [string, string] } = {
-  floor: ['#131316', '#4a4b54'],
-  ceiling: ['#0e0e10', '#313239'],
-  wall: ['#151518', '#3f4048'],
+  floor: ['#131316', '#1c1c21'],
+  ceiling: ['#0e0e10', '#17181c'],
+  wall: ['#151518', '#24252b'],
 }
 
 const wideOf = (aspect: number) => Math.min(1, Math.max(0, (aspect - 0.9) / 0.7))
@@ -56,10 +58,10 @@ function sheetCentre(i: number) {
 /** Printed marks per sheet, in sheet-local units. No letters anywhere. */
 const MARKS: { rule: [number, number, number, number]; plate?: [number, number, number, number] }[] = [
   { rule: [0.42, 0.022, -0.86, 0.62] },
-  { rule: [0.3, 0.022, -0.86, 1.06], plate: [0.92, 0.58, 0.02, -0.24] },
-  { rule: [0.5, 0.022, -0.82, 1.06], plate: [0.72, 0.72, -0.06, -0.2] },
-  { rule: [0.26, 0.022, -0.9, 1.06], plate: [1.0, 0.5, 0.0, -0.3] },
-  { rule: [0.36, 0.022, -0.88, 1.06], plate: [0.6, 0.6, 0.1, -0.16] },
+  { rule: [0.3, 0.022, -0.86, 1.06], plate: [0.5, 0.32, 0.02, -0.24] },
+  { rule: [0.5, 0.022, -0.82, 1.06], plate: [0.44, 0.4, -0.06, -0.2] },
+  { rule: [0.26, 0.022, -0.9, 1.06], plate: [0.56, 0.3, 0.0, -0.3] },
+  { rule: [0.36, 0.022, -0.88, 1.06], plate: [0.4, 0.4, 0.1, -0.16] },
 ]
 
 export default function Scene({ progress, active }: { progress: number; active: number }) {
@@ -94,6 +96,59 @@ export default function Scene({ progress, active }: { progress: number; active: 
     return Math.abs(along0 - a0) <= 1.2 ? along0 : a0
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+  /* Portrait only: a pool of light on the floor under each sheet, so the room
+     stays dark and falls off to black instead of reading as a lit grey slab.
+     Additive, one instanced draw, invisible in landscape where the room already
+     has its own falloff. */
+  const pools = useMemo(() => {
+    const size = 128
+    const canvas = document.createElement('canvas')
+    canvas.width = size
+    canvas.height = size
+    const ctx = canvas.getContext('2d')
+    if (ctx) {
+      const glow = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
+      glow.addColorStop(0, 'rgba(255, 246, 230, 0.5)')
+      glow.addColorStop(0.5, 'rgba(255, 246, 230, 0.16)')
+      glow.addColorStop(1, 'rgba(255, 246, 230, 0)')
+      ctx.fillStyle = glow
+      ctx.fillRect(0, 0, size, size)
+    }
+    const map = new THREE.CanvasTexture(canvas)
+    map.colorSpace = THREE.SRGBColorSpace
+    const geometry = new THREE.PlaneGeometry(8, 8)
+    const material = new THREE.MeshBasicMaterial({
+      map,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false,
+    })
+    const mesh = new THREE.InstancedMesh(geometry, material, SHEETS)
+    const matrix = new THREE.Matrix4()
+    const flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0))
+    const scale = new THREE.Vector3(1, 1, 1)
+    for (let i = 0; i < SHEETS; i++) {
+      const c = sheetCentre(i)
+      matrix.compose(new THREE.Vector3(c.x, FLOOR_Y + 0.006, c.z - 0.6), flat, scale)
+      mesh.setMatrixAt(i, matrix)
+    }
+    mesh.instanceMatrix.needsUpdate = true
+    mesh.frustumCulled = false
+    return { mesh, geometry, material, map }
+  }, [])
+
+  useEffect(
+    () => () => {
+      pools.geometry.dispose()
+      pools.material.dispose()
+      pools.map.dispose()
+      pools.mesh.dispose()
+    },
+    [pools],
+  )
+
   const at = useRef(startAt)
   const mats = useRef<(THREE.MeshBasicMaterial | null)[]>([])
   const groups = useRef<(THREE.Group | null)[]>([])
@@ -192,7 +247,8 @@ export default function Scene({ progress, active }: { progress: number; active: 
 
     if (fogRef.current) fogRef.current.density = 0.01 + (0.048 - 0.01) * wide
     const phone = 1 - wide
-    if (ambRef.current) ambRef.current.intensity = 0.5 + 0.7 * phone
+    if (ambRef.current) ambRef.current.intensity = 0.5 + 0.22 * phone
+    pools.material.opacity = 0.9 * phone
     const floorMat = roomRef.current.floor
     if (floorMat) floorMat.color.lerpColors(roomColours.floor[0], roomColours.floor[1], phone)
     const ceilMat = roomRef.current.ceiling
@@ -263,6 +319,8 @@ export default function Scene({ progress, active }: { progress: number; active: 
         />
       </mesh>
 
+      <primitive object={pools.mesh} />
+
       <Slats />
       <Wires />
 
@@ -299,7 +357,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
             {mark.plate && (
               <mesh position={[mark.plate[2], mark.plate[3], 0.004]}>
                 <planeGeometry args={[mark.plate[0], mark.plate[1]]} />
-                <meshBasicMaterial color={INK} toneMapped={false} />
+                <meshBasicMaterial color={PLATE} toneMapped={false} />
               </mesh>
             )}
           </group>
