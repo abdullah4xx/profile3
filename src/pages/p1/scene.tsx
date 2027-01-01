@@ -147,7 +147,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
 
       if (niches.current) {
         dummy.position.set(wallX + slab.side * 0.13, slab.y, slab.z)
-        dummy.rotation.set(0, -slab.side * 0.15, 0)
+        dummy.rotation.set(0, -slab.side * 0.75, 0)
         dummy.scale.set(1, slab.h + 0.34, slab.w + 0.34)
         dummy.updateMatrix()
         niches.current.setMatrixAt(i, dummy.matrix)
@@ -155,7 +155,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
 
       if (halos.current) {
         dummy.position.set(wallX - slab.side * 0.395, slab.y, slab.z)
-        dummy.rotation.set(0, -slab.side * 0.15, 0)
+        dummy.rotation.set(0, -slab.side * 0.75, 0)
         dummy.scale.set(1, slab.h + 0.13, slab.w + 0.13)
         dummy.updateMatrix()
         halos.current.setMatrixAt(i, dummy.matrix)
@@ -265,12 +265,12 @@ export default function Scene({ progress, active }: { progress: number; active: 
       <fogExp2 attach="fog" args={['#07070b', 0.045]} />
 
       {/* Cold ambient and the light the walker carries. */}
-      <ambientLight intensity={0.5} color="#8e9bb4" />
+      <ambientLight intensity={0.95} color="#8e9bb4" />
       <pointLight
         ref={lamp}
         color="#c9d4e8"
-        intensity={14}
-        distance={20}
+        intensity={26}
+        distance={22}
         decay={2}
         position={[0, EYE_Y + 0.32, START_Z - 0.8]}
       />
@@ -287,7 +287,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
       {/* The shell: one box, seen from the inside. */}
       <mesh position={[0, FLOOR_Y + WALL_H / 2, START_Z - TRAVEL / 2]} frustumCulled={false}>
         <boxGeometry args={[HALF_W * 2, WALL_H, TRAVEL + 8]} />
-        <meshStandardMaterial color="#1a1b21" roughness={0.88} metalness={0.02} side={BackSide} />
+        <meshStandardMaterial color="#1e1f26" roughness={0.88} metalness={0.02} side={BackSide} />
       </mesh>
 
       {/* A floor that takes the lamp: the one surface with a sheen. */}
@@ -332,7 +332,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
 
       <instancedMesh ref={panels} args={[undefined, undefined, COUNT]} frustumCulled={false}>
         <boxGeometry args={[0.24, 1, 1]} />
-        <meshStandardMaterial color="#121319" roughness={0.85} metalness={0.1} />
+        <meshStandardMaterial color="#2a2c36" roughness={0.62} metalness={0.2} />
       </instancedMesh>
 
       <instancedMesh ref={cables} args={[undefined, undefined, COUNT]} frustumCulled={false}>
@@ -356,7 +356,7 @@ function placePanel(
   const slab = SLABS[i]
   const wallX = slab.side * HALF_W
   dummy.position.set(wallX - slab.side * (0.28 + 0.05 * heat), slab.y, slab.z)
-  dummy.rotation.set(0, -slab.side * 0.15, 0)
+  dummy.rotation.set(0, -slab.side * 0.75, 0)
   dummy.scale.set(1, slab.h, slab.w)
   dummy.updateMatrix()
   mesh.setMatrixAt(i, dummy.matrix)
