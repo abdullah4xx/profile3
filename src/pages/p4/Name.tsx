@@ -1,8 +1,8 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
 import { Text3D } from '@react-three/drei'
 import * as THREE from 'three'
 import font from './font'
+import { useLean } from './lean'
 import type { Copy } from './copy'
 
 /** Cap height of the face, in em. Read off the converted glyphs (yMax 730 / 1000). */
@@ -24,7 +24,12 @@ export function blockWidth(lines: string[]): number {
   )
 }
 
-type Placed = { ch: string; key: string; x: number; y: number; half: number }
+/** The block the camera has to frame: width of the widest line, height of the stack. */
+export function blockSize(lines: string[]) {
+  return { width: blockWidth(lines), height: LEAD * (lines.length - 1) + CAP }
+}
+
+type Placed = { ch: string; key: string; x: number; y: number; half: number; depth: number }
 
 export default function Name({ copy }: { copy: Copy }) {
   const pivots = useRef<(THREE.Group | null)[]>([])
@@ -38,7 +43,14 @@ export default function Name({ copy }: { copy: Copy }) {
       const y = (1 - row) * LEAD
       let x = -width / 2
       chars.forEach((ch, i) => {
-        out.push({ ch, key: `${row}-${i}-${ch}`, x: x + widths[i] / 2, y, half: widths[i] / 2 })
+        out.push({
+          ch,
+          key: `${row}-${i}-${ch}`,
+          x: x + widths[i] / 2,
+          y,
+          half: widths[i] / 2,
+          depth: (y / LEAD) * 0.09,
+        })
         x += widths[i] + TRACK
       })
     })
@@ -51,34 +63,12 @@ export default function Name({ copy }: { copy: Copy }) {
   )
   useLayoutEffect(() => () => material.dispose(), [material])
 
-  const probe = useMemo(() => new THREE.Vector3(), [])
-
-  useFrame((state, delta) => {
-    const { camera, pointer } = state
-    const t = state.clock.elapsedTime
-    // pointer in the plane of the type, so a letter can be told where the cursor is
-    for (let i = 0; i < placed.length; i++) {
-      const pivot = pivots.current[i]
-      if (!pivot) continue
-      pivot.getWorldPosition(probe)
-      probe.project(camera)
-      const dx = probe.x - pointer.x
-      const dy = probe.y - pointer.y
-      const leanY = THREE.MathUtils.clamp(dx * 0.3, -0.3, 0.3)
-      const leanX = THREE.MathUtils.clamp(dy * 0.24, -0.24, 0.24)
-      const leanZ = -dx * 0.035
-      const idle = Math.sin(t * 0.5 + i * 0.7) * 0.012
-      const rate = 5.5 + (i % 4) * 1.4
-      pivot.rotation.y = THREE.MathUtils.damp(pivot.rotation.y, leanY + idle, rate, delta)
-      pivot.rotation.x = THREE.MathUtils.damp(pivot.rotation.x, leanX, rate, delta)
-      pivot.rotation.z = THREE.MathUtils.damp(pivot.rotation.z, leanZ, rate * 0.7, delta)
-    }
-  })
+  useLean(pivots)
 
   return (
     <group>
       {placed.map((p, i) => (
-        <group key={p.key} position={[p.x, p.y + CAP / 2, (p.y / LEAD) * 0.09]}>
+        <group key={p.key} position={[p.x, p.y + CAP / 2, p.depth]}>
           <group ref={(el) => { pivots.current[i] = el }}>
             <Text3D
               font={font as unknown as Parameters<typeof Text3D>[0]['font']}

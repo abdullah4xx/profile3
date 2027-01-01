@@ -63,7 +63,7 @@ export default function App() {
         )}
       </main>
       {!isAlt && <Footer locale={locale} path={path} />}
-      <Palette />
+      {!isAlt && <Palette />}
       <Switcher />
     </I18nProvider>
   )

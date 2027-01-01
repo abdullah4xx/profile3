@@ -267,7 +267,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
       <fogExp2 attach="fog" args={['#07070b', 0.045]} />
 
       {/* Cold ambient and the light the walker carries. */}
-      <ambientLight intensity={0.95} color="#8e9bb4" />
+      <ambientLight intensity={1.15} color="#8e9bb4" />
       <pointLight
         ref={lamp}
         color="#c9d4e8"
@@ -289,7 +289,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
       {/* The shell: one box, seen from the inside. */}
       <mesh position={[0, FLOOR_Y + WALL_H / 2, START_Z - TRAVEL / 2]} frustumCulled={false}>
         <boxGeometry args={[HALF_W * 2, WALL_H, TRAVEL + 8]} />
-        <meshStandardMaterial color="#1e1f26" roughness={0.88} metalness={0.02} side={BackSide} />
+        <meshLambertMaterial color="#22232a" side={BackSide} />
       </mesh>
 
       {/* A floor that takes the lamp: the one surface with a sheen. */}
@@ -301,7 +301,7 @@ export default function Scene({ progress, active }: { progress: number; active: 
       {/* Fins along both walls: the rhythm that sells the depth. */}
       <instancedMesh ref={ribs} args={[undefined, undefined, (Math.floor(TRAVEL / 1.55) + 2) * 2]} frustumCulled={false}>
         <boxGeometry args={[0.14, WALL_H, 0.07]} />
-        <meshStandardMaterial color="#22232a" roughness={0.8} metalness={0.14} />
+        <meshLambertMaterial color="#2a2b33" />
       </instancedMesh>
 
       {/* Two guide strips on the floor, running the length of the walk. */}
@@ -313,13 +313,13 @@ export default function Scene({ progress, active }: { progress: number; active: 
       {/* Two courses along each wall: something for the light to catch. */}
       <instancedMesh ref={bands} args={[undefined, undefined, 4]} frustumCulled={false}>
         <boxGeometry args={[0.06, 0.1, 1]} />
-        <meshStandardMaterial color="#2a2c33" roughness={0.66} metalness={0.15} />
+        <meshLambertMaterial color="#3d3f49" />
       </instancedMesh>
 
       {/* Niches cut into the wall, the slab's edge light, the slab, its cable. */}
       <instancedMesh ref={niches} args={[undefined, undefined, COUNT]} frustumCulled={false}>
         <boxGeometry args={[0.32, 1, 1]} />
-        <meshStandardMaterial color="#0a0a0e" roughness={1} metalness={0} />
+        <meshLambertMaterial color="#0a0a0e" />
       </instancedMesh>
 
       <instancedMesh ref={halos} args={[undefined, undefined, COUNT]} frustumCulled={false}>
@@ -334,12 +334,12 @@ export default function Scene({ progress, active }: { progress: number; active: 
 
       <instancedMesh ref={panels} args={[undefined, undefined, COUNT]} frustumCulled={false}>
         <boxGeometry args={[0.24, 1, 1]} />
-        <meshStandardMaterial color="#2a2c36" roughness={0.62} metalness={0.2} />
+        <meshLambertMaterial color="#2a2c36" />
       </instancedMesh>
 
       <instancedMesh ref={cables} args={[undefined, undefined, COUNT]} frustumCulled={false}>
         <cylinderGeometry args={[0.008, 0.008, 1, 5, 1]} />
-        <meshStandardMaterial color="#2a2b31" roughness={0.6} metalness={0.5} />
+        <meshLambertMaterial color="#2a2b31" />
       </instancedMesh>
     </>
   )

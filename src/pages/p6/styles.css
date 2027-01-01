@@ -1,0 +1,283 @@
+/* ---------------------------------------------------------------------------
+   Page 6 — all 3D. The page is a fixed frame with no scroll: the canvas owns
+   the whole viewport and the text sits on top of it in thin bands at the edges.
+   The subject of the scene is always the middle of the screen, so nothing here
+   is ever placed there.
+
+   Every value comes from the shell's tokens. Layout is logical (inset-inline,
+   margin-inline) so Arabic mirrors without a second rule; the canvas is never
+   flipped, only the text around it.
+   --------------------------------------------------------------------------- */
+
+.p6 {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.p6__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.p6__stage canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+}
+
+/* The overlay never takes a pointer: only its controls do. A drag that starts
+   on text still moves the camera. */
+.p6__ui {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ---------- top bar ------------------------------------------------------- */
+
+.p6__head {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  /* the top corner belongs to the shell (cursor, language control): the
+     identity line starts below it */
+  padding-block-start: calc(56px + env(safe-area-inset-top, 0px));
+  padding-inline: var(--gutter);
+}
+
+.p6__bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.p6__name {
+  color: var(--ink-2);
+}
+
+.p6__hint {
+  max-inline-size: 40ch;
+  opacity: 0.85;
+  transition: opacity var(--dur-3) var(--ease);
+}
+
+.p6[data-touched='true'] .p6__hint {
+  opacity: 0;
+}
+
+/* ---------- the panel that the camera is looking at ---------------------- */
+
+.p6__band {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-5) var(--gutter) clamp(64px, 9vh, 80px);
+  isolation: isolate;
+}
+
+/* A reserved band, not text floating on the artwork: the scrim darkens the
+   bottom edge so the copy always has a ground, and the scene keeps the middle
+   and the top of the frame for its subject. */
+.p6__band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(10, 10, 11, 0.97) 0%,
+    rgba(10, 10, 11, 0.94) 42%,
+    rgba(10, 10, 11, 0.55) 80%,
+    rgba(10, 10, 11, 0) 100%
+  );
+}
+
+.p6__panel {
+  display: grid;
+  gap: var(--sp-2);
+  max-inline-size: min(40ch, 100%);
+  animation: p6-rise var(--dur-3) var(--ease-out) both;
+}
+
+@keyframes p6-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.p6__panel {
+  text-shadow: 0 1px 12px rgba(10, 10, 11, 0.55);
+}
+
+.p6__eyebrow {
+  color: var(--ink-2);
+}
+
+.p6__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(26px, 7.4vw, 54px);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+}
+
+.p6__stack {
+  color: var(--ink-2);
+}
+
+.p6__desc {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-inline-size: 38ch;
+}
+
+.p6__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.p6__open {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: 44px;
+  width: max-content;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  border-block-end: 1px solid var(--line-2);
+  transition: color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+
+.p6__open:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.p6__open-arrow {
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* ---------- rail: where the camera is ----------------------------------- */
+
+/* Inside the band, on the inline-end side, so the dots never sit on the
+   subject. 44px tall targets, 36px wide, five of them fit a 360 phone. */
+.p6__rail {
+  display: flex;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.p6__dot {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 44px;
+}
+
+.p6__dot i {
+  display: block;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: rgba(242, 238, 231, 0.42);
+  transition: background var(--dur-1) var(--ease), transform var(--dur-1) var(--ease);
+}
+
+.p6__dot:hover i {
+  background: var(--ink);
+}
+
+.p6__dot[aria-current='true'] i {
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--accent);
+  transform: scale(1.35);
+}
+
+/* ---------- Arabic ------------------------------------------------------- */
+
+/* The tokens already swap in Aref Ruqaa and Naskh per glyph; what Arabic needs
+   on top of that is vertical room, because Naskh sits lower and Ruqaa's
+   descenders run outside the line box. */
+html[dir='rtl'] .p6__title {
+  line-height: 1.28;
+  letter-spacing: 0;
+}
+
+html[dir='rtl'] .p6__desc {
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+html[dir='rtl'] .p6__open {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 12px;
+}
+
+/* ---------- small screens ------------------------------------------------ */
+
+@media (max-width: 380px) {
+  .p6__band {
+    padding-block-start: var(--sp-4);
+    gap: var(--sp-1);
+  }
+
+  .p6__panel {
+    gap: var(--sp-1);
+  }
+
+  .p6__desc {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .p6__name {
+    display: none;
+  }
+
+  .p6__desc {
+    font-size: 13px;
+  }
+}
+
+/* ---------- reduced motion ----------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .p6__panel {
+    animation: none;
+  }
+
+  .p6__dot i,
+  .p6__hint,
+  .p6__open {
+    transition: none;
+  }
+}

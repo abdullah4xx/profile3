@@ -27,14 +27,9 @@
 .p1__flow {
   position: relative;
   z-index: 1;
-  height: 100vh;
-  height: 100svh;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior-y: contain;
-  scroll-snap-type: y proximity;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+  /* The page scrolls, not this box: a nested scroller reads as a dead page on
+     every device that scrolls the document. */
+  overflow: visible;
 }
 
 .p1__flow::-webkit-scrollbar {
@@ -96,7 +91,6 @@
 }
 
 .p1__count,
-.p1__depth,
 .p1__mark {
   color: var(--muted);
 }

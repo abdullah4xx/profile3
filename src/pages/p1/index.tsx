@@ -34,6 +34,12 @@ const Scene: ComponentType<SceneProps> | null =
 
 const pad = (value: number) => String(value).padStart(2, '0')
 
+/**
+ * The canvas is the most expensive thing on this page. Phones get a lower cap
+ * than the shared Stage default; the corridor is soft-edged, so it costs little.
+ */
+const DPR = typeof window !== 'undefined' && window.innerWidth < 720 ? 1.25 : 1.5
+
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false)
   useEffect(() => {
@@ -66,16 +72,15 @@ export default function P1() {
 
     /** Where the flow is now, and which slab is closest to the middle. */
     const measure = () => {
-      const travel = el.scrollHeight - el.clientHeight
-      target.current = travel > 0 ? Math.min(1, Math.max(0, el.scrollTop / travel)) : 0
+      const travel = document.documentElement.scrollHeight - window.innerHeight
+      target.current = travel > 0 ? Math.min(1, Math.max(0, window.scrollY / travel)) : 0
 
-      const middle = el.scrollTop + el.clientHeight * 0.5
       const nodes = el.querySelectorAll<HTMLElement>('[data-slab]')
       let nearest = 0
       let distance = Infinity
       nodes.forEach((node, index) => {
-        const centre = node.offsetTop + node.offsetHeight * 0.5
-        const gap = Math.abs(centre - middle)
+        const box = node.getBoundingClientRect()
+        const gap = Math.abs(box.top + box.height * 0.5 - window.innerHeight * 0.5)
         if (gap < distance) {
           distance = gap
           nearest = index
@@ -107,7 +112,7 @@ export default function P1() {
       frame = requestAnimationFrame(loop)
     }
 
-    el.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
 
     measure()
@@ -115,7 +120,7 @@ export default function P1() {
     setProgress(target.current)
 
     return () => {
-      el.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
       if (frame) cancelAnimationFrame(frame)
     }
@@ -128,7 +133,10 @@ export default function P1() {
     const steps = el.querySelectorAll<HTMLElement>('[data-step]')
     const node = steps[Math.min(steps.length - 1, Math.max(0, index))]
     if (!node) return
-    el.scrollTo({ top: node.offsetTop, behavior: reducedRef.current ? 'auto' : 'smooth' })
+    window.scrollTo({
+      top: node.getBoundingClientRect().top + window.scrollY,
+      behavior: reducedRef.current ? 'auto' : 'smooth',
+    })
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -138,7 +146,7 @@ export default function P1() {
     if (!steps.length) return
     const here = steps.reduce(
       (best, node, index) =>
-        Math.abs(node.offsetTop - el.scrollTop) < Math.abs(steps[best].offsetTop - el.scrollTop)
+        Math.abs(node.getBoundingClientRect().top) < Math.abs(steps[best].getBoundingClientRect().top)
           ? index
           : best,
       0,
@@ -164,7 +172,7 @@ export default function P1() {
 
   return (
     <div className="p1">
-      <Stage className="p1__stage" maxDpr={1.5}>
+      <Stage className="p1__stage" maxDpr={DPR}>
         {Scene ? <Scene progress={progress} active={active} /> : null}
       </Stage>
 
@@ -173,9 +181,6 @@ export default function P1() {
           {copy.eyebrow[locale]}
         </a>
         <div className="p1__meta">
-          <span className="p1__depth mono">
-            {n(pad(active + 1))} / {total}
-          </span>
           <a
             className="p1__lang mono"
             href={localePath(other, '/1')}
