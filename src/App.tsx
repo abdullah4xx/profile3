@@ -14,6 +14,9 @@ import Contact from './sections/contact/Contact'
 import Case from './sections/case/Case'
 import Lab from './sections/lab/Lab'
 import Palette from './sections/palette/Palette'
+import B from './directions/b/B'
+import C from './directions/c/C'
+import Switcher from './directions/Switcher'
 import './styles/index.css'
 
 function Skip() {
@@ -41,6 +44,8 @@ export default function App() {
       <Cursor />
       <Header locale={locale} path={path} />
       <main id="main">
+        {path.startsWith('/b') ? <B /> : path.startsWith('/c') ? <C /> : (
+        <>
         <Hero />
         <Chapters />
         <Work />
@@ -48,9 +53,12 @@ export default function App() {
         <About />
         <Contact />
         <Case />
+        </>
+        )}
       </main>
       <Footer locale={locale} path={path} />
       <Palette />
+      <Switcher />
     </I18nProvider>
   )
 }
