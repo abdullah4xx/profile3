@@ -11,7 +11,7 @@ import * as THREE from 'three'
  * composition already decided.
  */
 
-export const EXTENT = { minX: -480, maxX: 480, minZ: -640, maxZ: 200, segX: 190, segZ: 190 }
+export const EXTENT = { minX: -480, maxX: 480, minZ: -640, maxZ: 200, segX: 120, segZ: 120 }
 
 /* ------------------------------------------------------------------ noise */
 
@@ -129,37 +129,89 @@ const C_MID = new THREE.Color('#4b4b4d')
 const C_HIGH = new THREE.Color('#cbc6bb')
 const C_TIP = new THREE.Color('#f4f0e8')
 
+/** Ground colour by height: dark floor, pale summits. */
+function groundColor(y: number, out: THREE.Color) {
+  const t = Math.min(1, y / 140)
+  out.copy(C_LOW)
+  if (t > 0.06) out.lerp(C_MID, sstep(0.06, 0.34, t))
+  if (t > 0.3) out.lerp(C_HIGH, sstep(0.3, 0.7, t))
+  if (t > 0.68) out.lerp(C_TIP, sstep(0.68, 1, t))
+  return out
+}
+
+/* The light, baked. Same sun, same sky, same fill as the scene used to shade
+ * per pixel, evaluated once per face at build time. Nothing here moves while
+ * the page runs, so the fragment stage only has to read a colour: no lights,
+ * no per-pixel normals, no derivatives for the flat facets. */
+const SUN_L = new THREE.Vector3(-0.6, 0.56, 0.56).normalize()
+const FILL_L = new THREE.Vector3(200, 60, 160).normalize()
+const SUN_C = new THREE.Color('#f7ece0').multiplyScalar(1.75)
+const FILL_C = new THREE.Color('#7b8aa6').multiplyScalar(0.45)
+const SKY_C = new THREE.Color('#5b6577').multiplyScalar(1.6)
+const GROUND_C = new THREE.Color('#1c1d22').multiplyScalar(1.6)
+const INV_PI = 1 / Math.PI
+
+/** Irradiance for one face normal, in linear light, ready to multiply albedo. */
+function bakedLight(nx: number, ny: number, nz: number, out: THREE.Color) {
+  const up = 0.5 * ny + 0.5
+  const sun = Math.max(0, nx * SUN_L.x + ny * SUN_L.y + nz * SUN_L.z)
+  const fill = Math.max(0, nx * FILL_L.x + ny * FILL_L.y + nz * FILL_L.z)
+  out.setRGB(
+    (GROUND_C.r + (SKY_C.r - GROUND_C.r) * up + SUN_C.r * sun + FILL_C.r * fill) * INV_PI,
+    (GROUND_C.g + (SKY_C.g - GROUND_C.g) * up + SUN_C.g * sun + FILL_C.g * fill) * INV_PI,
+    (GROUND_C.b + (SKY_C.b - GROUND_C.b) * up + SUN_C.b * sun + FILL_C.b * fill) * INV_PI,
+  )
+  return out
+}
+
 export function buildTerrain() {
   const { minX, maxX, minZ, maxZ, segX, segZ } = EXTENT
-  const geo = new THREE.PlaneGeometry(maxX - minX, maxZ - minZ, segX, segZ)
-  geo.rotateX(-Math.PI / 2)
-  geo.translate((minX + maxX) / 2, 0, (minZ + maxZ) / 2)
+  const grid = new THREE.PlaneGeometry(maxX - minX, maxZ - minZ, segX, segZ)
+  grid.rotateX(-Math.PI / 2)
+  grid.translate((minX + maxX) / 2, 0, (minZ + maxZ) / 2)
 
-  const pos = geo.attributes.position as THREE.BufferAttribute
-  const count = pos.count
-  const colors = new Float32Array(count * 3)
-  const c = new THREE.Color()
+  const gp = grid.attributes.position as THREE.BufferAttribute
   let top = 1
-
-  for (let i = 0; i < count; i++) {
-    const y = height(pos.getX(i), pos.getZ(i))
-    pos.setY(i, y)
+  for (let i = 0; i < gp.count; i++) {
+    const y = height(gp.getX(i), gp.getZ(i))
+    gp.setY(i, y)
     if (y > top) top = y
   }
 
-  for (let i = 0; i < count; i++) {
-    const t = Math.min(1, pos.getY(i) / 140)
-    c.copy(C_LOW)
-    if (t > 0.06) c.lerp(C_MID, sstep(0.06, 0.34, t))
-    if (t > 0.3) c.lerp(C_HIGH, sstep(0.3, 0.7, t))
-    if (t > 0.68) c.lerp(C_TIP, sstep(0.68, 1, t))
-    colors[i * 3] = c.r
-    colors[i * 3 + 1] = c.g
-    colors[i * 3 + 2] = c.b
+  // Unwelded: every triangle owns its corners, so one face gets one normal and
+  // one light value, and the facets stay crisp without a shader doing it.
+  const geo = grid.toNonIndexed()
+  grid.dispose()
+
+  const pos = geo.attributes.position as THREE.BufferAttribute
+  const colors = new Float32Array(pos.count * 3)
+  const a = new THREE.Vector3()
+  const b = new THREE.Vector3()
+  const c = new THREE.Vector3()
+  const ab = new THREE.Vector3()
+  const ac = new THREE.Vector3()
+  const n = new THREE.Vector3()
+  const albedo = new THREE.Color()
+  const light = new THREE.Color()
+
+  for (let i = 0; i < pos.count; i += 3) {
+    a.fromBufferAttribute(pos, i)
+    b.fromBufferAttribute(pos, i + 1)
+    c.fromBufferAttribute(pos, i + 2)
+    ab.subVectors(b, a)
+    ac.subVectors(c, a)
+    n.crossVectors(ab, ac).normalize()
+    bakedLight(n.x, n.y, n.z, light)
+    for (let k = 0; k < 3; k++) {
+      const j = i + k
+      groundColor(pos.getY(j), albedo)
+      colors[j * 3] = albedo.r * light.r
+      colors[j * 3 + 1] = albedo.g * light.g
+      colors[j * 3 + 2] = albedo.b * light.b
+    }
   }
 
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
-  geo.computeVertexNormals()
   geo.computeBoundingSphere()
   return { geometry: geo, top }
 }

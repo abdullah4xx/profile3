@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../../i18n'
 import { projects } from '../../sections/work/projects'
+import { timelineYear } from '../../data/about'
 import Stage from '../../three/Stage'
 import Scene, { type Pointer } from './Scene'
 import { peaks } from './terrain'
@@ -16,6 +17,7 @@ export default function P3() {
   const { t, n, locale } = useI18n()
   const c = copy[locale]
   const root = useRef<HTMLDivElement>(null)
+  const tag = useRef<HTMLDivElement | null>(null)
   const progress = useRef(0)
   const pointer = useRef<Pointer>({ x: 0, y: 0, last: 0 })
 
@@ -85,6 +87,8 @@ export default function P3() {
   }
 
   const current = shown !== null && items[shown]?.project ? items[shown] : null
+  const focusIdx = shown ?? near
+  const focusItem = items[focusIdx]
 
   return (
     <div className="p3" ref={root}>
@@ -97,10 +101,19 @@ export default function P3() {
             focus={shown ?? near}
             onHover={setHover}
             onOpen={setOpen}
+            label={tag}
           />
         </Stage>
 
         <div className="p3__ui">
+          {/* The peak carries its own name. Scene writes the transform each frame,
+              so this only re-renders when the peak under the page changes. */}
+          <div className="p3__tag" ref={tag} data-on="0" aria-hidden="true">
+            <span className="p3__tag-num mono">{n(String(focusIdx + 1).padStart(2, '0'))}</span>
+            <span className="p3__tag-name">{focusItem?.project?.name ?? focusItem?.peak.projectId}</span>
+            <span className="p3__tag-year mono">{timelineYear[locale]}</span>
+          </div>
+
           <header className="p3__head">
             <p className="p3__kick mono">{c.kicker}</p>
             <h1 className="p3__title">{c.title}</h1>

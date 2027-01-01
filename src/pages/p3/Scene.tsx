@@ -12,6 +12,7 @@ type Props = {
   focus: number
   onHover: (index: number | null) => void
   onOpen: (index: number) => void
+  label: RefObject<HTMLDivElement | null>
 }
 
 const SUN = new THREE.Vector3(-0.6, 0.56, 0.56).normalize()
@@ -23,7 +24,9 @@ function Land() {
   useEffect(() => () => geometry.dispose(), [geometry])
   return (
     <mesh geometry={geometry} frustumCulled={false}>
-      <meshStandardMaterial vertexColors flatShading roughness={1} metalness={0} />
+      {/* The light is in the vertex colours (see terrain.ts), so this is a read,
+          not a shading pass: no lights in the scene, no per-pixel normals. */}
+      <meshBasicMaterial vertexColors fog />
     </mesh>
   )
 }
@@ -34,7 +37,7 @@ function Sky() {
   const dome = useRef<THREE.Mesh>(null)
   const { camera } = useThree()
   const geometry = useMemo(() => {
-    const g = new THREE.SphereGeometry(700, 48, 28)
+    const g = new THREE.SphereGeometry(700, 32, 20)
     const pos = g.attributes.position as THREE.BufferAttribute
     const colors = new Float32Array(pos.count * 3)
     const zenith = new THREE.Color('#06060a')
@@ -81,7 +84,13 @@ function Sky() {
 
 /* ------------------------------------------------------------------- rig */
 
-function Rig({ progress, pointer, focus, reduced }: Omit<Props, 'active' | 'onHover' | 'onOpen'> & { reduced: boolean }) {
+function Rig({
+  progress,
+  pointer,
+  focus,
+  label,
+  reduced,
+}: Omit<Props, 'active' | 'onHover' | 'onOpen'> & { reduced: boolean }) {
   const { camera, size, invalidate } = useThree()
   const look = useRef(new THREE.Vector3())
   const from = useRef(new THREE.Vector3())
@@ -91,6 +100,7 @@ function Rig({ progress, pointer, focus, reduced }: Omit<Props, 'active' | 'onHo
   const portrait = useRef(false)
   const focusRef = useRef(focus)
   focusRef.current = focus
+  const anchor = useRef(new THREE.Vector3())
 
   // Portrait turns to face the peak it is passing; landscape looks down the basin.
   useEffect(() => {
@@ -155,6 +165,21 @@ function Rig({ progress, pointer, focus, reduced }: Omit<Props, 'active' | 'onHo
     look.current.lerp(wantLook.current, reduced ? 1 : 1 - Math.exp(-delta * 4.2))
     camera.position.copy(from.current)
     camera.lookAt(look.current)
+
+    // The peak the page is on carries its own name: one projection per frame,
+    // written straight to the label's transform so React never re-renders here.
+    const el = label.current
+    if (el) {
+      const peak = peaks[focusRef.current] ?? peaks[0]
+      anchor.current.set(peak.x, peak.apex + 24, peak.z).project(camera)
+      const w = size.width
+      const h = size.height
+      const x = Math.min(w - 84, Math.max(84, (anchor.current.x * 0.5 + 0.5) * w))
+      const y = (-anchor.current.y * 0.5 + 0.5) * h
+      const on = anchor.current.z < 1 && y > 84 && y < h - 96
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`
+      el.dataset.on = on ? '1' : '0'
+    }
   })
 
   return null
@@ -235,7 +260,7 @@ function Markers({ active, onHover, onOpen }: Pick<Props, 'active' | 'onHover' |
 
 /* ------------------------------------------------------------------ scene */
 
-export default function Scene({ progress, pointer, active, focus, onHover, onOpen }: Props) {
+export default function Scene({ progress, pointer, active, focus, onHover, onOpen, label }: Props) {
   const gl = useThree((s) => s.gl)
   const reduced = useMemo(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -251,12 +276,9 @@ export default function Scene({ progress, pointer, active, focus, onHover, onOpe
     <>
       <fog attach="fog" args={['#15161b', 190, 560]} />
       <Sky />
-      <hemisphereLight args={['#5b6577', '#1c1d22', 1.6]} />
-      <directionalLight position={[SUN.x * 300, SUN.y * 300, SUN.z * 300]} color="#f7ece0" intensity={1.75} />
-      <directionalLight position={[200, 60, 160]} color="#7b8aa6" intensity={0.45} />
       <Land />
       <Markers active={active} onHover={onHover} onOpen={onOpen} />
-      <Rig progress={progress} pointer={pointer} focus={focus} reduced={reduced} />
+      <Rig progress={progress} pointer={pointer} focus={focus} label={label} reduced={reduced} />
     </>
   )
 }
